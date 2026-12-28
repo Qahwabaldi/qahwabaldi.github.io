@@ -1,0 +1,835 @@
+[
+{
+"c": "Coffee and specialty drinks",
+"en": "Ginger",
+"ar": "زنجبيل",
+"k": "t015",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Karak tea",
+"ar": "شاي كرك",
+"k": "t010",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Cinnamon milk",
+"ar": "قرفة حليب",
+"k": "t019",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Tea",
+"ar": "شاي",
+"k": "t162",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Cinnamon",
+"ar": "قرفة",
+"k": "t014",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Hot chocolate",
+"ar": "هوت شوكليت",
+"k": "t038",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "French coffee",
+"ar": "قهوة فرنساوي",
+"k": "t004",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Turkish coffee single",
+"ar": "قهوة تركي سنجل",
+"k": "t161",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Espresso single",
+"ar": "إسبريسو سنجل",
+"k": "t021",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Espresso double",
+"ar": "إسبريسو دبل",
+"k": "t022",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Hot cider",
+"ar": "هوت سيدر",
+"k": "t037",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Turkish coffee double",
+"ar": "قهوة تركي دبل",
+"k": "t003",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Anise",
+"ar": "ينسون",
+"k": "t012",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Milk tea",
+"ar": "شاي حليب",
+"k": "t009",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Nescafe milk",
+"ar": "نسكافيه حليب",
+"k": "t005",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Nescafe black",
+"ar": "نسكافيه بلاك",
+"k": "t001",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Flat white",
+"ar": "فلات وايت",
+"k": "t024",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Hibiscus",
+"ar": "كركديه",
+"k": "t013",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Latte",
+"ar": "لاتيه",
+"k": "t028",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Cappuccino",
+"ar": "كابتشينو",
+"k": "t029",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Cortado",
+"ar": "كورتادو",
+"k": "t026",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Lemon tea",
+"ar": "شاي بالليمون",
+"k": "t007",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Mocha",
+"ar": "موكا",
+"k": "t033",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Hazelnut coffee",
+"ar": "قهوة بندق",
+"k": "t006",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Hot lemon",
+"ar": "ليمون سخن",
+"k": "t017",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Herbal mix",
+"ar": "مكس أعشاب",
+"k": "t018",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Teapot",
+"ar": "براد شاي",
+"k": "t011",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Dark mocha",
+"ar": "دارك موكا",
+"k": "t034",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Macchiato",
+"ar": "ماكياتو",
+"k": "t025",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Coffee mix",
+"ar": "كوفي ميكس",
+"k": "t002",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Mocha after 8",
+"ar": "موكا أفتر 8",
+"k": "t036",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Sahlab with nuts",
+"ar": "سحلب مكسرات",
+"k": "t163",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Fenugreek milk",
+"ar": "حلبة حليب",
+"k": "t020",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Iced Americano",
+"ar": "آيس أمريكانو",
+"k": "t042",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Cappuccino flavor",
+"ar": "كابتشينو فليفر",
+"k": "t032",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Mint",
+"ar": "نعناع",
+"k": "t016",
+"had": false
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "White mocha",
+"ar": "وايت موكا",
+"k": "t035",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Green tea",
+"ar": "شاي أخضر",
+"k": "t008",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Iced coffee",
+"ar": "آيس كوفي",
+"k": "t040",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Sahlab with fruits",
+"ar": "سحلب فواكه",
+"k": "t039",
+"had": false
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Spanish latte",
+"ar": "سبانش لاتيه",
+"k": "t030",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Double macchiato",
+"ar": "ماكياتو دبل",
+"k": "t027",
+"had": true
+},
+{
+"c": "Coffee and specialty drinks",
+"en": "Single macchiato",
+"ar": "ماكياتو سنجل",
+"k": "t023",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Rose berry matcha",
+"ar": "ماتشا روز بيري",
+"k": "t104",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha watermelon",
+"ar": "ماتشا بطيخ",
+"k": "t103",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Kiwi passion matcha",
+"ar": "ماتشا كيوي باشون",
+"k": "t110",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha latte honey",
+"ar": "ماتشا لاتيه عسل",
+"k": "t097",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Cinnamon vanilla latte matcha",
+"ar": "ماتشا لاتيه قرفة وفانيليا",
+"k": "t098",
+"had": false
+},
+{
+"c": "Matcha",
+"en": "Matcha pineapple coconut",
+"ar": "ماتشا أناناس جوز هند",
+"k": "t111",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha lemon cherry",
+"ar": "ماتشا ليمون شيري",
+"k": "t102",
+"had": false
+},
+{
+"c": "Matcha",
+"en": "Matcha vanilla latte",
+"ar": "ماتشا لاتيه فانيليا",
+"k": "t099",
+"had": false
+},
+{
+"c": "Matcha",
+"en": "Lemon matcha sparkling",
+"ar": "ماتشا ليمون سباركلينج",
+"k": "t106",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Blueberry matcha",
+"ar": "ماتشا بلوبيري",
+"k": "t108",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Classic matcha latte",
+"ar": "ماتشا لاتيه كلاسيك",
+"k": "t168",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Cherry matcha",
+"ar": "ماتشا شيري",
+"k": "t105",
+"had": false
+},
+{
+"c": "Matcha",
+"en": "Blueberry peach matcha",
+"ar": "ماتشا بلوبيري خوخ",
+"k": "t109",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha guava",
+"ar": "ماتشا جوافة",
+"k": "t107",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha lemon mint",
+"ar": "ماتشا ليمون نعناع",
+"k": "t101",
+"had": true
+},
+{
+"c": "Matcha",
+"en": "Matcha pistachio latte",
+"ar": "ماتشا لاتيه بستاشيو",
+"k": "t100",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Classic yogurt",
+"ar": "زبادي كلاسيك",
+"k": "t079",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Iced mocha after 8",
+"ar": "آيس موكا أفتر 8",
+"k": "t047",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Red bull flavor mojito",
+"ar": "موخيتو ريد بول فليفر",
+"k": "t088",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Chocolate milkshake",
+"ar": "ميلك شيك شوكليت",
+"k": "t166",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Strawberry milkshake",
+"ar": "ميلك شيك فراولة",
+"k": "t093",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Mango milkshake",
+"ar": "ميلك شيك مانجا",
+"k": "t094",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Iced Spanish latte",
+"ar": "آيس سبانش لاتيه",
+"k": "t043",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Oreo milkshake",
+"ar": "ميلك شيك أوريو",
+"k": "t090",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Classic mojito",
+"ar": "موخيتو كلاسيك",
+"k": "t165",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Energy hop",
+"ar": "كوكتيل إنرجي هوب",
+"k": "t084",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Frappe",
+"ar": "فرابيه",
+"k": "t048",
+"had": false
+},
+{
+"c": "Cold drinks",
+"en": "Iced white mocha",
+"ar": "آيس وايت موكا",
+"k": "t045",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Sunshine",
+"ar": "كوكتيل صن شاين",
+"k": "t082",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Fruit yogurt",
+"ar": "زبادي فواكه",
+"k": "t080",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Caramel milkshake",
+"ar": "ميلك شيك كراميل",
+"k": "t092",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Red bull classic mojito",
+"ar": "موخيتو ريد بول كلاسيك",
+"k": "t087",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Iced dark mocha",
+"ar": "آيس دارك موكا",
+"k": "t046",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Mojito flavor",
+"ar": "موخيتو فليفر",
+"k": "t086",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Iced macchiato",
+"ar": "آيس ماكياتو",
+"k": "t041",
+"had": false
+},
+{
+"c": "Cold drinks",
+"en": "Iced cappuccino",
+"ar": "آيس كابتشينو",
+"k": "t044",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "V cola all types",
+"ar": "في كولا بكل أنواعها",
+"k": "t119",
+"had": false
+},
+{
+"c": "Cold drinks",
+"en": "Frappe flavor",
+"ar": "فرابيه فليفر",
+"k": "t096",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Powerade",
+"ar": "كوكتيل باور هيد",
+"k": "t085",
+"had": false
+},
+{
+"c": "Cold drinks",
+"en": "Iced latte",
+"ar": "آيس لاتيه",
+"k": "t167",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Lotus milkshake",
+"ar": "ميلك شيك لوتس",
+"k": "t091",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Vanilla milkshake",
+"ar": "ميلك شيك فانيليا",
+"k": "t095",
+"had": true
+},
+{
+"c": "Cold drinks",
+"en": "Fury",
+"ar": "فيوري",
+"k": "t126",
+"had": false
+},
+{
+"c": "Cocktails",
+"en": "Florida",
+"ar": "كوكتيل فلوريدا",
+"k": "t083",
+"had": true
+},
+{
+"c": "Cocktails",
+"en": "Tropical",
+"ar": "كوكتيل تروبيكال",
+"k": "t081",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Mango",
+"ar": "عصير مانجا",
+"k": "t164",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Strawberry",
+"ar": "عصير فراولة",
+"k": "t054",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Guava",
+"ar": "عصير جوافة",
+"k": "t055",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Lemon mint",
+"ar": "عصير ليمون نعناع",
+"k": "t052",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Pineapple smoothie",
+"ar": "سموزي أناناس",
+"k": "t072",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Lemon",
+"ar": "عصير ليمون",
+"k": "t050",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Lemon mint smoothie",
+"ar": "سموزي ليمون نعناع",
+"k": "t067",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Guava with lemon",
+"ar": "عصير جوافة بالليمون",
+"k": "t060",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Cantaloupe juice",
+"ar": "عصير شمام",
+"k": "t051",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Mango smoothie",
+"ar": "سموزي مانجا",
+"k": "t069",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Cola smoothie",
+"ar": "سموزي كولا",
+"k": "t068",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Banana with milk",
+"ar": "موز بالحليب",
+"k": "t064",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Orange",
+"ar": "عصير برتقال",
+"k": "t053",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Strawberry smoothie",
+"ar": "سموزي فراولة",
+"k": "t070",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Mango passion",
+"ar": "عصير مانجا باشون",
+"k": "t062",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Apple smoothie",
+"ar": "سموزي تفاح",
+"k": "t066",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Watermelon smoothie",
+"ar": "سموزي بطيخ",
+"k": "t071",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Guava with milk",
+"ar": "جوافة بالحليب",
+"k": "t065",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Roseberry smoothie",
+"ar": "سموزي روز بيري",
+"k": "t074",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Pineapple",
+"ar": "عصير أناناس",
+"k": "t056",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Jujube",
+"ar": "عصير عناب",
+"k": "t049",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Blue hawaii",
+"ar": "بلو هاواي",
+"k": "t077",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Guava mint",
+"ar": "عصير جوافة نعناع",
+"k": "t061",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Mixed berry smoothie",
+"ar": "سموزي مكس بيري",
+"k": "t075",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Pina colada",
+"ar": "بينا كولادا",
+"k": "t078",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Strawberry with milk",
+"ar": "فراولة بالحليب",
+"k": "t063",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Mango peach",
+"ar": "عصير مانجا خوخ",
+"k": "t059",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Blue sky",
+"ar": "بلو سكاي",
+"k": "t076",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Watermelon",
+"ar": "عصير بطيخ",
+"k": "t057",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Blueberry smoothie",
+"ar": "سموزي بلوبيري",
+"k": "t073",
+"had": true
+},
+{
+"c": "Fresh juices",
+"en": "Watermelon mint",
+"ar": "عصير بطيخ نعناع",
+"k": "t058",
+"had": true
+}
+]

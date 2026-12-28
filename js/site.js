@@ -19,7 +19,7 @@ const mini = /2g|3g/.test(net.effectiveType || '') || Math.min(screen.width, scr
 const off = calm || framed || !!net.saveData;                    // توفير باقة أو حركة أقل: صور ثابتة
 const wide = matchMedia('(min-aspect-ratio: 1/1)');
 const want = new Set();
-const load = (v) => { if (off || v.getAttribute('src')) return; v.preload = 'auto'; v.src = `v/${(wide.matches && v.dataset.w) || v.dataset.v}${mini ? '-m' : ''}.mp4`; };
+const load = (v) => { if (off || v.getAttribute('src')) return; v.preload = 'auto'; v.src = `v/${(wide.matches && v.dataset.w) || v.dataset.v}${v.dataset.z || (mini ? '-m' : '')}.mp4`; };
 const drop = (v) => { if (want.has(v) || !v.getAttribute('src')) return; v.classList.remove('on'); v.removeAttribute('src'); v.load(); };   // البعيد بيتقفل عشان الموبايل يفضل خفيف
 const go = (v) => { if (document.hidden) return; if (v.ended) v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); };
 const play = (v) => { if (off || want.has(v)) return; want.add(v); load(v); go(v); };
@@ -29,6 +29,33 @@ $$('video').forEach((v) => { v.muted = true; v.addEventListener('playing', () =>
 const wake = () => want.forEach((v) => { if (v.paused && !v.ended) go(v); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) want.forEach((v) => v.pause()); else wake(); });
 ['touchend', 'click'].forEach((t) => document.addEventListener(t, wake, { passive: true }));   // موبايل على وضع توفير البطارية: أول لمسة بتشغّل
+
+// تلات أو أربع شاشات بس بيلفوا على كل المشاريب، فالموبايل عمره ما بيشيل 137 فيديو
+const screens = (size, count = 3) => {
+  let n = 0;
+  const all = Array.from({ length: count }, () => {
+    const v = el('video'); v.muted = v.defaultMuted = v.playsInline = v.disableRemotePlayback = true; v.preload = 'none'; v.tabIndex = -1; v.age = 0; v.setAttribute('aria-hidden', 'true');
+    v.addEventListener('playing', () => v.classList.add('on')); return v;
+  });
+  const cue = (host, k, z = size) => {                                      // الفيلم بيتجهز في مكانه من غير ما يشتغل
+    let v = all.find((x) => x.parentElement === host && x.dataset.v === `d/${k}`);
+    if (!v) {
+      const free = all.filter((x) => !want.has(x)); v = (free.length ? free : all).reduce((a, b) => (b.age < a.age ? b : a));
+      stop(v); if (v.last) v.last.remove(); v.classList.remove('on'); v.onended = v.ontimeupdate = v.onloadeddata = null; v.removeAttribute('src'); v.dataset.v = `d/${k}`; if (z !== undefined) v.dataset.z = z; host.append(v); load(v);
+    } else if (!want.has(v) && v.currentTime) { if (v.last) v.last.remove(); v.currentTime = 0; }   // رجعت له: من الأول
+    v.age = ++n; return v;
+  };
+  return { cue, stop: () => all.forEach(stop), drop: () => all.forEach(drop) };
+};
+// الفيلم خلص: يقف على آخر صورة شوية، وبعدين يدوب فيها ويتصب من الأول
+const again = (v) => {
+  v.onended = () => setTimeout(() => {
+    if (!want.has(v)) return; const c = v.last || (v.last = el('canvas')); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); v.before(c);
+    v.classList.remove('on'); setTimeout(() => { if (want.has(v)) go(v); }, 320);
+  }, 1500);
+};
+const busy = () => root.classList.contains('reeling');
+const resume = [];                                                // اللي يرجع يشتغل لما الشاشة الكبيرة تتقفل
 
 /* ---------- كل طبق بيطلع من النار ---------- */
 const stack = $('#film');
@@ -69,32 +96,6 @@ if (stack && !framed) {
 const seen = new IntersectionObserver((E) => E.forEach((e) => run(e.target, e.isIntersecting)), { rootMargin: '10% 0px' });
 $$('.sign video').forEach((v) => seen.observe(v));
 
-/* ---------- الصينية اللي بتلف ---------- */
-const pours = $('#drinks');
-if (pours && !framed) {
-  const rail = $('.rail', pours), cards = $$('.pour', rail), disc = $('.disc', pours), dial = $('.dial', pours), clips = cards.map((c) => $('video', c));
-  let now = -1, here = false, tick = 0;
-  const step = () => Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) || 1;
-  const to = (i) => rail.scrollTo({ left: (getComputedStyle(rail).direction === 'rtl' ? -1 : 1) * clamp(i, 0, cards.length - 1) * step(), behavior: calm ? 'auto' : 'smooth' });
-  const show = () => { if (here) clips.forEach((v, k) => { if (k === now + 1) load(v); run(v, k === now); }); };
-  const turn = () => {
-    tick = 0;
-    const f = Math.abs(rail.scrollLeft) / step(), i = clamp(Math.round(f), 0, cards.length - 1);
-    disc.style.transform = `rotate(${(f * 45).toFixed(2)}deg)`;
-    if (i !== now) { now = i; cards.forEach((c, k) => c.classList.toggle('on', k === i)); show(); }
-  };
-  rail.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(turn); }, { passive: true });
-  addEventListener('resize', turn); turn();
-  new IntersectionObserver(([e]) => { here = e.isIntersecting; if (here) show(); else clips.forEach(stop); }, { threshold: .3 }).observe(rail);
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) clips.forEach(drop); }, { rootMargin: '250% 0px' }).observe(rail);
-  cards.forEach((c, k) => $('.win', c).addEventListener('click', () => { if (k !== now) to(k); else if (!off) { clips[k].currentTime = 0; want.delete(clips[k]); play(clips[k]); } }));
-  dial.addEventListener('click', (e) => {                         // دوس على أي كوباية على الصينية
-    const r = dial.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-    if (Math.hypot(x, y) < r.width * .22) return;
-    const k = Math.round(-Math.atan2(x, -y) * 180 / Math.PI / 45); to(((now + k) % 8 + 8) % 8);
-  });
-}
-
 /* ---------- الشريط اللي فوق: بيستخبى وانت نازل، وبيرجع وانت طالع ---------- */
 const bar = $('.bar'), menu = $('#menu');
 let lastY = scrollY, inMenu = false;
@@ -113,11 +114,12 @@ $$('.pick input').forEach((r) => r.addEventListener('change', () => showDeal(r.v
 if (deals.length) showDeal(($('.pick input:checked') || {}).value || deals[0].id);
 
 /* ---------- الصينية ---------- */
-const items = $$('[data-n][data-p]').map((e, id) => ({ el: e, id, n: e.dataset.n, p: Number(e.dataset.p), food: e.dataset.f === '1', q: 0, btn: null, pic: ($('.top', e) || $('.top', e.closest('.it') || e) || $('img', e) || {}) }));
+const items = $$('[data-n][data-p]').map((e, id) => ({ el: e, id, n: e.dataset.n, p: Number(e.dataset.p), food: e.dataset.f === '1', k: e.dataset.k, a: Number(e.dataset.a), star: 's' in e.dataset, q: 0, btn: null, pic: e.dataset.k ? { src: `img/t/${e.dataset.k}.webp` } : ($('.top', e) || $('.top', e.closest('.it') || e) || $('img', e) || {}) }));
 const foodOpen = root.dataset.food === 'open';
 const NUM = ['', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
 const money = (v) => String(Math.round(v * 100) / 100);
 const tray = $('#tray'), sheet = $('#sheet'), list = $('#lines'), note = $('#note'), shelf = $('.shelf', tray);
+const told = [];
 let order = [];                                                   // بترتيب ما اتطلبوا
 const total = () => order.reduce((s, i) => s + i.q * i.p, 0);
 const shout = () => 'وعندك ' + order.map((i, k) => (k ? 'و' : '') + (NUM[i.q] || i.q) + ' ' + i.n).join('، ') + '، وصلّحه';
@@ -140,6 +142,7 @@ function draw() {
     s.append(less, el('span', '', String(i.q)), more); li.append(pic(i, 44), el('span', '', i.n), s, el('b', '', money(i.q * i.p))); return li;
   }));
   if (!L.length && sheet.open) sheet.close();
+  told.forEach((f) => f());
 }
 function set(i, q) {
   i.q = clamp(Math.trunc(q) || 0, 0, 50);
@@ -151,7 +154,7 @@ function fly(i, from) {                                           // الكوب�
   if (calm || !from || !from.getBoundingClientRect || !from.animate || !spot) return;
   const a = from.getBoundingClientRect(), b = spot.getBoundingClientRect(), up = tray.getBoundingClientRect().bottom - innerHeight;   // الصينية ممكن تكون لسه طالعة
   if (!a.width) return;
-  const c = el('img', 'fly'); c.src = from.currentSrc || from.src; c.alt = ''; c.style.width = `${a.width}px`; c.style.height = `${a.height}px`; c.style.left = `${a.left}px`; c.style.top = `${a.top}px`; document.body.append(c);
+  const c = el('img', 'fly'); c.src = from.currentSrc || from.src || i.pic.src; c.alt = ''; c.style.width = `${a.width}px`; c.style.height = `${a.height}px`; c.style.left = `${a.left}px`; c.style.top = `${a.top}px`; document.body.append(c);
   const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top - up + b.height / 2 - a.top - a.height / 2, k = b.width / a.width;
   spot.classList.add('wait');
   const end = () => { c.remove(); spot.classList.remove('wait'); spot.classList.add('land'); };
@@ -163,11 +166,14 @@ const hook = (i, b, from) => { (i.btns = i.btns || []).push(b); b.addEventListen
 items.forEach((i) => {
   if (i.food && !foodOpen) return;                              // الأكل بيتطلب من يوم الافتتاح
   if (i.el.classList.contains('deal')) { i.btn = $('.btn', i.el); hook(i, i.btn, null); return; }
+  if (i.k) {                                                    // مشروب: دوس على الصورة تشوفه بيتعمل، ودوس على + يتحط على الصينية
+    const plus = el('button', 'plus'); i.see = el('button', 'see'); i.see.type = plus.type = 'button'; i.see.append(...i.el.childNodes);
+    i.see.setAttribute('aria-label', `شوف ${i.n}، ${money(i.p)} جنيه`); plus.setAttribute('aria-label', `زوّد ${i.n}`); i.el.append(i.see, plus); i.btn = plus; hook(i, plus, plus); return;
+  }
   const b = el('button', i.el.classList.contains('v') ? 'v' : 'add'); b.type = 'button'; b.append(...i.el.childNodes); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`);
   if (i.el.classList.contains('v')) i.el.replaceWith(b); else { i.el.append(b); i.el.classList.add('can'); }
   i.btn = b; hook(i, b, i.pic);
 });
-$$('[data-add]').forEach((b) => { const i = items.find((x) => x.n === b.dataset.add && x.btn); if (i) { b.hidden = false; hook(i, b, $('.puck', b)); } });
 $('.shout', tray).addEventListener('click', () => sheet.showModal());
 $('.x', sheet).addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
@@ -177,6 +183,143 @@ try {                                                           // رجوع من
   if (Array.isArray(was)) was.slice(0, 60).forEach((r) => { const i = Array.isArray(r) && items.find((x) => x.n === r[0] && x.btn); if (i && Number.isInteger(r[1])) { i.q = clamp(r[1], 0, 50); if (i.q) order.push(i); } });
 } catch { /* مفيش حاجة محفوظة */ }
 draw();
+
+/* ---------- تشرب إيه؟ الصينية بتلف، وكل مشروب بيتعمل قدامك ---------- */
+const drinks = items.filter((i) => i.k), still = (i) => `img/d/${i.k}.webp`;
+let openReel = () => {};
+const pours = $('#drinks');
+if (pours && !framed && drinks.length) {
+  const rail = $('.rail', pours), dial = $('.dial', pours), disc = $('.disc', pours), cam = screens(), cards = [], first = [];
+  const list = [...drinks].sort((x, y) => x.a - y.a || y.star - x.star), dir = getComputedStyle(rail).direction === 'rtl' ? -1 : 1;
+  list.forEach((i, k) => { if (first[i.a] === undefined) first[i.a] = k; });
+  let now = -1, here = false, tick = 0, gap = 1, spun = 0, timer = 0, held = null;
+  const to = (k, how = 'smooth') => rail.scrollTo({ left: dir * clamp(k, 0, list.length - 1) * gap, behavior: calm ? 'instant' : how });
+  const pour = () => {
+    if (!here || now < 0 || busy()) return;
+    const v = cam.cue(cards[now].firstChild, list[now].k); again(v); play(v);
+    if (cards[now + 1]) cam.cue(cards[now + 1].firstChild, list[now + 1].k);
+  };
+  // الصينية واقفة على نوع المشروب، وبتلف مع صباعك وانت داخل على النوع اللي بعده
+  const angle = (f) => { const k = clamp(Math.floor(f), 0, list.length - 1), a = list[k].a, b = (list[k + 1] || list[k]).a, t = clamp(f - k); return 45 * (a + (b - a) * t * t * (3 - 2 * t)) + (a === b ? 4 * Math.sin(Math.PI * t) : 0); };
+  const turn = () => {
+    tick = 0; if (!cards.length) return;
+    const f = Math.abs(rail.scrollLeft) / gap, k = clamp(Math.round(f), 0, list.length - 1);
+    if (!held) disc.style.transform = `rotate(${(spun + angle(f)).toFixed(2)}deg)`;
+    if (k === now) return;
+    if (cards[now]) cards[now].classList.remove('on');
+    now = k; cards[k].classList.add('on'); cam.stop(); clearTimeout(timer); timer = setTimeout(pour, 160);
+    for (let j = Math.max(0, k - 2); j < Math.min(list.length, k + 4); j++) $$('img[data-src]', cards[j]).forEach((m) => { m.src = m.dataset.src; delete m.dataset.src; });
+  };
+  const jump = (a, was = spun + angle(now)) => {                  // أقصر لفة للنوع اللي اتداس عليه
+    spun = 360 * Math.round((was - 45 * a) / 360); disc.classList.add('spin'); disc.style.transform = `rotate(${spun + 45 * a}deg)`; rail.classList.add('swap'); cam.stop();
+    setTimeout(() => { to(first[a], 'instant'); turn(); rail.classList.remove('swap'); }, calm ? 0 : 180); setTimeout(() => disc.classList.remove('spin'), 900);
+  };
+  const build = () => {
+    const F = document.createDocumentFragment();
+    list.forEach((i, k) => {
+      const li = el('li', 'pour'), win = el('button', 'win'), m = el('img'), lab = el('div', 'lab plate'), t = el('div'), b = el('button'), pk = el('img', 'puck');
+      win.type = b.type = 'button'; m.alt = pk.alt = ''; m.width = 360; m.height = 640; pk.width = pk.height = 58; m.dataset.src = still(i); pk.dataset.src = i.pic.src; m.decoding = pk.decoding = 'async';
+      win.setAttribute('aria-label', `شوف ${i.n} على الشاشة كلها`); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`); if (i.q) b.dataset.q = i.q;
+      win.append(m); t.append(el('h3', '', i.n), el('b', '', money(i.p))); b.append(pk); lab.append(t, b); li.append(win, lab); cards.push(li); F.append(li);
+      win.addEventListener('click', () => { if (k !== now) to(k); else openReel(list, k, win, (j) => { to(j, 'instant'); turn(); }); }); hook(i, b, pk);
+    });
+    rail.append(F); size();
+  };
+  const size = () => { if (cards.length) { gap = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) || 1; turn(); } };
+  rail.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(turn); }, { passive: true });
+  addEventListener('resize', size); resume.push(pour);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); build(); } }, { rootMargin: '150% 0px' }).observe(rail);
+  new IntersectionObserver(([e]) => { here = e.isIntersecting; if (here) pour(); else cam.stop(); }, { threshold: .3 }).observe(rail);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) cam.drop(); }, { rootMargin: '200% 0px' }).observe(rail);
+  // لف الصينية بصباعك، أو دوس على كوباية فيها
+  const at = (e) => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI; }, eight = (d) => ((Math.round(d / 45) % 8) + 8) % 8;
+  dial.addEventListener('pointerdown', (e) => { if (cards.length) held = { a: at(e), x: e.clientX, was: spun + angle(now), by: 0, moved: false }; });
+  dial.addEventListener('pointermove', (e) => {
+    if (!held) return; if (!held.moved && Math.abs(e.clientX - held.x) < 7) return;
+    if (!held.moved) { held.moved = true; disc.classList.remove('spin'); dial.setPointerCapture(e.pointerId); }
+    held.by = ((at(e) - held.a + 540) % 360) - 180; disc.style.transform = `rotate(${(held.was + held.by).toFixed(2)}deg)`;
+  });
+  dial.addEventListener('pointerup', (e) => { const h = held; held = null; if (!h) return; if (h.moved) jump(eight(h.was + h.by), h.was + h.by); else jump(eight(h.was - at(e))); });
+  dial.addEventListener('pointercancel', () => { const h = held; held = null; if (h && h.moved) jump(eight(h.was), h.was + h.by); });
+}
+
+/* ---------- المنيو نفسه بيصب: كوباية ورا كوباية قدام عينك ---------- */
+if (drinks.length && !off && !/2g/.test(net.effectiveType || '')) {
+  const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(drinks.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
+  const next = () => {                                            // اللي بعدها، ولما كل اللي قدامك يتصب مرتين كفاية لحد ما تتحرك
+    const L = [...near].sort((a, b) => a - b); let F = L.filter((k) => !done.has(k));
+    if (!F.length) { if (++rounds > 1) return -1; done.clear(); F = L; }
+    const n = F.find((k) => k > now); return n === undefined ? (F.length ? F[0] : -1) : n;
+  };
+  const pour = (k) => {
+    if (busy() || !drinks[k]) return;
+    const i = drinks[k], v = cam.cue(i.see, i.k, (innerWidth < 700 ? /w[23]/.test(i.el.className) : devicePixelRatio > 1.3 && !mini) ? '-m' : '-s'); now = k; done.add(k);
+    v.onended = () => { stop(v); if (now === k) now = -1; };
+    v.ontimeupdate = () => { if (!v.duration || (slow ? v.duration - v.currentTime > .85 : v.currentTime < 1.1) || performance.now() - moved < 260) return; v.ontimeupdate = null; const n = next(); if (n >= 0 && n !== k) pour(n); };
+    play(v);
+  };
+  const rest = () => {                                            // السكرول وقف: ابدأ بأقرب كوباية لنص الشاشة
+    if (busy() || (now >= 0 && near.has(now))) return; rounds = 0; let best = -1, far = 1e9;
+    near.forEach((k) => { const r = drinks[k].el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .47) + k / 1e3; if (d < far && !done.has(k)) { far = d; best = k; } });
+    if (best >= 0) pour(best);
+  };
+  const wait = () => { clearTimeout(timer); if (near.size) timer = setTimeout(rest, 150); };
+  const eye = new IntersectionObserver((E) => {
+    E.forEach((e) => { const k = nth.get(e.target); if (e.isIntersecting) near.add(k); else { near.delete(k); done.delete(k); if (k === now) { cam.stop(); now = -1; } } }); wait();
+  }, { rootMargin: '-14% 0px -18% 0px', threshold: .4 });
+  drinks.forEach((i, k) => { eye.observe(i.el); i.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || performance.now() - moved < 260) return; if (now !== k) cam.stop(); pour(k); }); });   // الماوس على كوباية: تتصب
+  addEventListener('scroll', () => { moved = performance.now(); wait(); }, { passive: true }); resume.push(() => { now = -1; wait(); });   // والصفحة بتتحرك مابنبدأش فيلم جديد
+}
+drinks.forEach((i, k) => i.see && i.see.addEventListener('click', () => openReel(drinks, k, i.see, (j) => { const r = drinks[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) drinks[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); })));
+
+/* ---------- المشروب على الشاشة كلها: اسحب لفوق للي بعده ---------- */
+const reel = $('#reel');
+if (reel && !framed && drinks.length) {
+  const slides = $('.slides', reel), pull = $('.pull', reel), shutter = $('.x', reel), cam = screens(), behind = $$('body > :not(#reel, #tray, #sheet)'), ink = el('canvas').getContext('2d');
+  let list = [], now = -1, from = null, land = null, tick = 0;
+  const tall = () => slides.clientHeight || innerHeight, here = () => `${location.pathname}${location.search}`;
+  const write = (s, i) => {                                       // الاسم بأكبر حجم يدخل، على سطر أو اتنين
+    const h = $('h2', s), W = h.clientWidth, most = Math.min(W * .4, tall() * .2), w = i.n.split(' '); ink.font = '100px Rakkas';
+    const size = (t) => ink.measureText(t).width / 100; let f = Math.min(W / size(i.n), most), lines = [i.n];
+    for (let j = 1; j < w.length && tall() > 520; j++) { const two = [w.slice(0, j).join(' '), w.slice(j).join(' ')], g = Math.min(W / Math.max(...two.map(size)), most * .76); if (g > f) { f = g; lines = two; } }
+    h.style.fontSize = `${Math.floor(f * .95)}px`; h.replaceChildren(...lines.map((t) => el('span', '', t)));
+  };
+  const fill = (k) => {
+    const s = slides.children[k], i = list[k]; if (!s || s.firstChild) return;
+    const shot = el('div', 'shot'), m = el('img'), say = el('div', 'say'), t = el('p', 'tag'), b = el('button', 'btn put'), pk = el('img', 'puck');
+    m.src = still(i); pk.src = i.pic.src; m.alt = pk.alt = ''; b.type = 'button'; s.setAttribute('aria-label', i.n);
+    shot.append(m); t.append(el('b', '', money(i.p)), 'جنيه'); say.append(el('h2'), t); b.append(pk, el('span')); s.append(shot, say, b); write(s, i);
+    b.addEventListener('click', () => { set(i, i.q + 1); fly(i, pk); });
+  };
+  const label = () => [now - 1, now, now + 1].forEach((k) => { const s = slides.children[k], i = list[k]; if (s && s.firstChild) $('.put span', s).textContent = i.q ? `على الصينية ${i.q}، زوّد كمان` : 'حطه على الصينية'; });
+  const go = (k) => {
+    now = k; [k, k - 1, k + 1].forEach(fill); label(); cam.stop(); history.replaceState({ reel: 1 }, '', `#${list[k].k}`);
+    const v = cam.cue($('.shot', slides.children[k]), list[k].k); again(v); play(v);
+    const ready = () => { const n = slides.children[now + 1]; if (now !== k || !n) return; const c = cam.cue($('.shot', n), list[k + 1].k); if (c.readyState > 1) c.classList.add('on'); else c.onloadeddata = () => c.classList.add('on'); };   // اللي بعده جاهز على أول صورة
+    if (v.readyState > 2) ready(); else v.addEventListener('playing', ready, { once: true });
+  };
+  const step = (d) => slides.scrollTo({ top: clamp(now + d, 0, list.length - 1) * tall(), behavior: calm ? 'instant' : 'smooth' });
+  openReel = (L, k, btn, back) => {
+    if (!reel.hidden || !L[k]) return; list = L; from = btn; land = back;
+    const r = btn && !calm ? btn.getBoundingClientRect() : null;
+    history.scrollRestoration = 'manual'; history.pushState({ reel: 1 }, '', `#${L[k].k}`); [...want].forEach(stop); root.classList.add('reeling'); behind.forEach((e) => { e.inert = true; });
+    slides.replaceChildren(...L.map(() => el('article', 'slide'))); reel.hidden = false; slides.scrollTop = k * tall(); go(k); shutter.focus({ preventScroll: true });
+    if (r && reel.animate) reel.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)` }, { clipPath: 'inset(0px 0px 0px 0px)' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+  };
+  const hide = () => {
+    if (reel.hidden) return; const k = now; cam.stop(); cam.drop(); reel.hidden = true; now = -1; slides.replaceChildren(); root.classList.remove('reeling'); behind.forEach((e) => { e.inert = false; });
+    if (land) land(k); if (from) from.focus({ preventScroll: true }); resume.forEach((f) => f()); dispatchEvent(new Event('scroll')); setTimeout(() => { history.scrollRestoration = 'auto'; }, 400);
+  };
+  const shut = () => (history.state && history.state.reel ? history.back() : hide());
+  const link = () => { const k = drinks.findIndex((i) => `#${i.k}` === location.hash); if (k < 0) return; history.replaceState(null, '', here()); openReel(drinks, k, null, (j) => drinks[j].el.scrollIntoView({ block: 'center', behavior: 'instant' })); };   // لينك لمشروب لوحده
+  addEventListener('popstate', () => { if (history.state && history.state.reel) { if (reel.hidden) link(); } else hide(); });
+  slides.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (reel.hidden) return; const k = clamp(Math.round(slides.scrollTop / tall()), 0, list.length - 1); if (k !== now) { pull.hidden = true; go(k); } }); }, { passive: true });
+  shutter.addEventListener('click', shut); $('.up', reel).addEventListener('click', () => step(-1)); $('.dn', reel).addEventListener('click', () => step(1));
+  addEventListener('keydown', (e) => { if (reel.hidden || sheet.open) return; const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } else if (e.key === 'Escape') shut(); });
+  addEventListener('resize', () => { if (reel.hidden) return; slides.scrollTop = now * tall(); [...slides.children].forEach((s, k) => { if (s.firstChild) write(s, list[k]); }); });
+  told.push(() => { if (!reel.hidden) label(); });
+  if (/^#t\d{3}$/.test(location.hash)) { if (document.readyState === 'complete') link(); else addEventListener('load', link, { once: true }); }
+}
 
 /* ---------- تدوير وتنقل في المنيو ---------- */
 const plain = (s) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();

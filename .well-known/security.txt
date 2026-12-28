@@ -1,0 +1,4 @@
+Contact: tel:+201553112344
+Expires: 2027-12-27T00:00:00.000Z
+Preferred-Languages: ar, en
+Canonical: https://qahwabaldi.github.io/.well-known/security.txt

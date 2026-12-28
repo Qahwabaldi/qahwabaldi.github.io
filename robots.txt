@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qahwabaldi.github.io/sitemap.xml

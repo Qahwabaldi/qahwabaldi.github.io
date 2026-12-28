@@ -36,13 +36,18 @@ if (stack && !framed) {
   const hero = $('.hero', stack), films = $$('.dish video', stack), edges = $$('.edge video', stack), fires = $$('video.fire', hero);
   let tick = 0, lead = 0, burning = false;
   // نار الافتتاحية: نسختين بيسلّموا لبعض وهما شغالين، فمفيش وقفة لما الفيديو يعيد من الأول
+  let handing = false;
   const hand = () => {
-    const a = fires[lead]; if (!burning || !a.duration || a.duration - a.currentTime > .62) return;
-    const b = fires[1 - lead]; lead = 1 - lead; b.currentTime = 0; play(b);
-    setTimeout(() => { a.classList.remove('on'); setTimeout(() => { stop(a); a.currentTime = 0; }, 360); }, 180);
+    const a = fires[lead], b = fires[1 - lead]; if (!burning || handing || !a.duration || a.duration - a.currentTime > .8) return;
+    handing = true; b.currentTime = 0;
+    b.addEventListener('playing', () => {                          // القديمة مابتطفيش غير لما الجديدة تولع فعلًا
+      handing = false; if (!burning) return; lead = 1 - lead;
+      setTimeout(() => { a.classList.remove('on'); setTimeout(() => { stop(a); a.currentTime = 0; }, 360); }, 160);
+    }, { once: true });
+    play(b);
   };
-  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('playing', () => hero.classList.add('lit')); });
-  const burn = (on) => { if (on === burning) return; burning = on; if (on) { play(fires[lead]); if (!off) load(fires[1 - lead]); } else fires.forEach(stop); };
+  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('ended', () => { if (burning && fires[lead] === v) go(v); }); v.addEventListener('playing', () => hero.classList.add('lit')); });
+  const burn = (on) => { if (on === burning) return; burning = on; if (on) { play(fires[lead]); if (!off) load(fires[1 - lead]); } else { handing = false; fires.forEach(stop); } };
   const flame = (v, on) => { v.parentElement.classList.toggle('go', on); run(v, on); };
   const scene = () => {
     tick = 0;

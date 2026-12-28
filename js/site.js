@@ -21,6 +21,7 @@ const off = calm || framed || !!net.saveData;                    // توفير �
 const pace = () => { let b = 0, t = 0; performance.getEntriesByType('resource').forEach((e) => { if (e.transferSize > 3e4) { b += e.transferSize; t += e.responseEnd - e.responseStart; } }); return t > 40 ? b / t / 125 : 99; };
 let flat = false;                                                 // متصفح ماعرفش يلف الملف من غير وقفة: بياخد النسخة العادية
 const mini = () => flat || weak || small || pace() < 1.4;
+const desk = matchMedia('(pointer: fine)').matches && (navigator.hardwareConcurrency || 4) >= 4;    // كمبيوتر: المنيو بـ 60 صورة في الثانية
 const wide = matchMedia('(min-aspect-ratio: 1/1)');
 const want = new Set();
 const load = (v) => {                                            // كل شاشة بتاخد الحجم اللي على قدها بس
@@ -34,8 +35,8 @@ const go = (v) => { if (document.hidden) return; if (v.ended) v.currentTime = 0;
 const play = (v) => { if (off || want.has(v)) return; want.add(v); beat(); load(v); go(v); };
 const stop = (v) => { if (want.delete(v)) { v.pause(); beat(); } };
 // لما مفيش غير فيديوهات بتتحرك، كروم على ويندوز بيبطّأ رسم الشاشة وبيأخّر ربع الصور، فالحركة بتقطّع. نقطة تلاتة بيكسل بتنبض في الطرف بتخليه يرسم كل صورة في ميعادها
-const dot = el('i', 'beat'), beat = () => dot.classList.toggle('on', want.size > 0);
-dot.setAttribute('aria-hidden', 'true'); document.body.append(dot);
+const dot = el('i', 'beat'), beat = () => { if (desk) dot.classList.toggle('on', want.size > 0); };
+dot.setAttribute('aria-hidden', 'true'); if (desk) document.body.append(dot);
 const run = (v, on) => (on ? play(v) : stop(v));
 const rest = () => root.classList.add('rest');                    // خشب الترابيزة بيتحمّل بعد الافتتاحية
 addEventListener('scroll', rest, { once: true, passive: true }); if (document.readyState === 'complete') rest(); else addEventListener('load', () => idle(rest), { once: true });
@@ -47,7 +48,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) want.
 // كل ملف فيه لفة واحدة، بس مكتوب جواه إنها بتتعاد عشر مرات، فمفيش وقفة في أول كل لفة. ولو متصفح وقف عندها: كله يرجع لملفات اللفة الواحدة
 const flatten = () => {
   if (flat) return; flat = true;
-  $$('video[src]').forEach((v) => { const a = v.getAttribute('src'), b = a.replace(/(-w|-m|-s)?\.mp4$/, (x, z) => (z === '-s' ? x : '-m.mp4')); if (a !== b) { v.src = b; if (want.has(v)) go(v); } });
+  $$('video[src]').forEach((v) => { const a = v.getAttribute('src'), b = a.replace(/(-w|-h|-m|-s)?\.mp4$/, (x, z) => (z === '-s' ? x : '-m.mp4')); if (a !== b) { v.src = b; if (want.has(v)) go(v); } });
 };
 document.addEventListener('error', (e) => { const v = e.target; if (v.tagName === 'VIDEO' && v.error && v.error.code > 2 && !/-[ms]\.mp4$/.test(v.getAttribute('src') || '')) flatten(); }, true);
 if (!off) setInterval(() => { if (!document.hidden && !flat) want.forEach((v) => { v.stuck = !v.paused && v.networkState !== 2 && v.currentTime > 1 && v.currentTime === v.was ? (v.stuck || 0) + 1 : 0; v.was = v.currentTime; if (v.stuck > 2) flatten(); }); }, 1100);
@@ -308,7 +309,7 @@ if (films.length && !off && !weak) {
     jobs.forEach(({ S, box, vid }) => {
       const d = el('div', 'run'), v = el('video'), px = (x) => `${x.toFixed(2)}px`;
       [d.style.left, d.style.top, d.style.width, d.style.height] = box.map(px); [v.style.right, v.style.top, v.style.width, v.style.height] = vid.map(px);
-      v.muted = v.defaultMuted = v.playsInline = v.loop = v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.dataset.v = u.f; if (u.z) v.dataset.z = u.z;
+      v.muted = v.defaultMuted = v.playsInline = v.loop = v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.dataset.v = u.f; const z = u.z || (desk && !mini() ? '-h' : ''); if (z) v.dataset.z = z;
       const show = () => S.forEach((x) => x.e.classList.add('live'));   // أول صورة وصلت: الثابتة تدوب
       v.addEventListener('playing', () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(show) : show()), { once: true });
       v.over = S.map((x) => x.e); d.append(v); S[0].e.prepend(d); load(v); u.W.push(v);

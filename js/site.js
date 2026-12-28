@@ -19,7 +19,12 @@ const mini = /2g|3g/.test(net.effectiveType || '') || Math.min(screen.width, scr
 const off = calm || framed || !!net.saveData;                    // توفير باقة أو حركة أقل: صور ثابتة
 const wide = matchMedia('(min-aspect-ratio: 1/1)');
 const want = new Set();
-const load = (v) => { if (off || v.getAttribute('src')) return; v.preload = 'auto'; v.src = `v/${(wide.matches && v.dataset.w) || v.dataset.v}${v.dataset.z || (mini ? '-m' : '')}.mp4`; };
+const load = (v) => {                                            // كل شاشة بتاخد الحجم اللي على قدها بس
+  if (off || v.getAttribute('src')) return; const w = wide.matches && v.dataset.w;
+  v.preload = 'auto'; v.src = `v/${w && !(mini && w.endsWith('-w')) ? w : v.dataset.v}${v.dataset.z || (mini ? '-m' : '')}.mp4`;
+};
+const full = (v) => v.readyState > 3 || !!v.error;                // اتحمّل كفاية، فاللي بعده ياخد دوره
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(() => f({ timeRemaining: () => 5 }), 40);
 const drop = (v) => { if (want.has(v) || !v.getAttribute('src')) return; v.classList.remove('on'); v.removeAttribute('src'); v.load(); };   // البعيد بيتقفل عشان الموبايل يفضل خفيف
 const go = (v) => { if (document.hidden) return; if (v.ended) v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); };
 const play = (v) => { if (off || want.has(v)) return; want.add(v); load(v); go(v); };
@@ -61,7 +66,7 @@ const resume = [];                                                // اللي ي
 const stack = $('#film');
 if (stack && !framed) {
   const hero = $('.hero', stack), films = $$('.dish video', stack), edges = $$('.edge video', stack), fires = $$('video.fire', hero);
-  let tick = 0, lead = 0, burning = false;
+  let tick = 0, lead = 0, burning = false, lit = false;
   // نار الافتتاحية: نسختين بيسلّموا لبعض وهما شغالين، فمفيش وقفة لما الفيديو يعيد من الأول
   let handing = false;
   const hand = () => {
@@ -73,32 +78,37 @@ if (stack && !framed) {
     }, { once: true });
     play(b);
   };
-  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('ended', () => { if (burning && fires[lead] === v) go(v); }); v.addEventListener('playing', () => hero.classList.add('lit')); });
-  const burn = (on) => { if (on === burning) return; burning = on; if (on) { play(fires[lead]); if (!off) load(fires[1 - lead]); } else { handing = false; fires.forEach(stop); } };
+  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('ended', () => { if (burning && fires[lead] === v) go(v); }); v.addEventListener('playing', () => { if (!lit) { lit = true; hero.classList.add('lit'); ask(); } }); v.addEventListener('canplaythrough', () => { if (burning && fires[lead] === v) load(fires[1 - lead]); }); });
+  const burn = (on) => { if (on === burning) return; burning = on; hero.classList.toggle('burning', on); if (on) play(fires[lead]); else { handing = false; fires.forEach(stop); } };
   const flame = (v, on) => { v.parentElement.classList.toggle('go', on); run(v, on); };
   const scene = () => {
     tick = 0;
     const h = hero.offsetHeight || innerHeight, at = -stack.getBoundingClientRect().top / h, last = edges.length - 1;
     if (wide.matches) {                                           // شاشة عريضة: الخمس أطباق جنب بعض
       burn(at < .95);
-      films.forEach((v) => { if (at > .02 && at < 2) load(v); run(v, at > .06 && at < 1.95); if (at > 4) drop(v); });
+      films.forEach((v, k) => {                                   // واحد ورا واحد: أول طبق بيتحرك على طول، ومفيش خمسة بيتزاحموا على النت
+        if (at < 2 && (at > .02 || (lit && k < 2)) && (!k || full(films[k - 1]))) load(v);
+        run(v, at > .06 && at < 1.95 && !!v.getAttribute('src')); if (at > 4) drop(v);
+      });
       edges.forEach((v, k) => flame(v, (k === 0 && at > .012 && at < 1) || (k === last && at > 1.012 && at < 2)));
     } else {
       burn(at < .66);
-      films.forEach((v, i) => { const k = i + 1; if (at > k - 1.6 && at < k + 1) load(v); run(v, at > k - .92 && at < k + .66); if (Math.abs(at - k) > 2.6) drop(v); });
-      edges.forEach((v, k) => { if (at > k - .7 && at < k + 1) load(v); flame(v, at > k + .012 && at < k + 1); if (Math.abs(at - k) > 2.6) drop(v); });
+      films.forEach((v, i) => { const k = i + 1; if (at > k - 1.6 && at < k + 1 && (lit || at > .04)) load(v); run(v, at > k - .92 && at < k + .66); if (Math.abs(at - k) > 2.6) drop(v); });
+      edges.forEach((v, k) => { if (at > k - .7 && at < k + 1 && (k ? true : lit && full(films[0]) || at > .04)) load(v); flame(v, at > k + .012 && at < k + 1); if (Math.abs(at - k) > 2.6) drop(v); });
     }
   };
   const ask = () => { if (!tick) tick = requestAnimationFrame(scene); };
+  films.forEach((v) => ['canplaythrough', 'error'].forEach((t) => v.addEventListener(t, ask)));
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); wide.addEventListener('change', ask);
-  if (document.readyState === 'complete') scene(); else addEventListener('load', scene, { once: true });
+  const plate = $('.food', hero);                                 // الصينية ظهرت؟ النار تولع، من غير ما تستنى باقي الصفحة
+  if (plate.complete) ask(); else ['load', 'error'].forEach((t) => plate.addEventListener(t, ask, { once: true }));
 }
-const seen = new IntersectionObserver((E) => E.forEach((e) => run(e.target, e.isIntersecting)), { rootMargin: '10% 0px' });
-$$('.sign video').forEach((v) => seen.observe(v));
+const inView = new Set(), seen = new IntersectionObserver((E) => E.forEach((e) => { if (e.isIntersecting) inView.add(e.target); else inView.delete(e.target); run(e.target, e.isIntersecting && !busy()); }), { rootMargin: '10% 0px' });
+$$('.sign video, .ember video').forEach((v) => seen.observe(v)); resume.push(() => inView.forEach(play));
 
 /* ---------- الشريط اللي فوق: بيستخبى وانت نازل، وبيرجع وانت طالع ---------- */
 const bar = $('.bar'), menu = $('#menu');
-let lastY = scrollY, inMenu = false;
+let lastY = 0, inMenu = false;
 const head = () => {
   const y = scrollY, down = y > lastY + 2, up = y < lastY - 2, first = y < innerHeight * .6;
   if (first || down || up || inMenu) bar.classList.toggle('off', inMenu || (!first && !up)); 
@@ -111,7 +121,11 @@ addEventListener('scroll', head, { passive: true });
 const deals = $$('.deal');
 const showDeal = (id) => deals.forEach((d) => { const on = d.id === id; d.classList.toggle('on', on); d.inert = !on; });
 $$('.pick input').forEach((r) => r.addEventListener('change', () => showDeal(r.value)));
-if (deals.length) showDeal(($('.pick input:checked') || {}).value || deals[0].id);
+if (deals.length) {
+  showDeal(($('.pick input:checked') || {}).value || deals[0].id);
+  const box = $('.deals'), all = () => box.classList.add('all'); $('.pick').addEventListener('pointerdown', all, { once: true }); $('.pick').addEventListener('change', all, { once: true });
+  new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => idle(all), 1400); }, { threshold: .1 }).observe(box);
+}
 
 /* ---------- الصينية ---------- */
 const items = $$('[data-n][data-p]').map((e, id) => ({ el: e, id, n: e.dataset.n, p: Number(e.dataset.p), food: e.dataset.f === '1', k: e.dataset.k, a: Number(e.dataset.a), star: 's' in e.dataset, look: 'h' in e.dataset, q: 0, btn: null, pic: e.dataset.k ? { src: `img/t/${e.dataset.k}.webp` } : ($('.top', e) || $('.top', e.closest('.it') || e) || $('img', e) || {}) }));
@@ -161,44 +175,50 @@ function fly(i, from) {                                           // الكوب�
   const m = c.animate([{ transform: 'none' }, { transform: `translate(${x * .45}px, ${Math.min(y * .3, 0) - 70}px) scale(1.12)`, offset: .38, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${x}px, ${y}px) scale(${k})` }], { duration: 560, easing: 'cubic-bezier(.2,.7,.4,1)' });
   m.onfinish = end; m.oncancel = end;
 }
-const hook = (i, b, from) => { (i.btns = i.btns || []).push(b); b.addEventListener('click', () => { set(i, i.q + 1); fly(i, from); }); };
+const hook = (i, b, from) => { (i.btns = i.btns || []).push(b); if (i.q) b.dataset.q = i.q; b.addEventListener('click', () => { set(i, i.q + 1); fly(i, from); }); };
 
-items.forEach((i) => {
-  if (i.food && !foodOpen) return;                              // الأكل بيتطلب من يوم الافتتاح
-  if (i.el.classList.contains('deal')) { i.btn = $('.btn', i.el); hook(i, i.btn, null); return; }
+const can = (i) => !(i.food && !foodOpen) && !i.look;            // الأكل بيتطلب من يوم الافتتاح، والشيشة بتتشاف بس
+let look = () => {};
+const dress = (i) => {
+  if (i.ready) return; i.ready = true;
+  if (i.food && !foodOpen) return;
+  if ($('.btn', i.el)) { i.btn = $('.btn', i.el); hook(i, i.btn, null); return; }
   if (i.k) {                                                    // مشروب: دوس على الصورة تشوفه بيتعمل، ودوس على + يتحط على الصينية
     const plus = el('button', 'plus'); i.see = el('button', 'see'); i.see.type = plus.type = 'button'; i.see.append(...i.el.childNodes);
-    i.see.setAttribute('aria-label', `شوف ${i.n}، ${money(i.p)} جنيه`); i.el.append(i.see); if (i.look) return;      // الشيشة بتتشاف بس، مابتتطلبش من هنا
+    i.see.setAttribute('aria-label', `شوف ${i.n}، ${money(i.p)} جنيه`); i.el.append(i.see); i.see.addEventListener('click', () => look(i)); if (i.look) return;
     plus.setAttribute('aria-label', `زوّد ${i.n}`); i.el.append(plus); i.btn = plus; hook(i, plus, plus); return;
   }
   const b = el('button', i.el.classList.contains('v') ? 'v' : 'add'); b.type = 'button'; b.append(...i.el.childNodes); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`);
   if (i.el.classList.contains('v')) i.el.replaceWith(b); else { i.el.append(b); i.el.classList.add('can'); }
   i.btn = b; hook(i, b, i.pic);
-});
+};
+const todo = [...items], some = (t) => { do { if (!todo.length) return; dress(todo.shift()); } while (t.timeRemaining() > 3); idle(some); };
+requestAnimationFrame(() => idle(some));
 $('.shout', tray).addEventListener('click', () => sheet.showModal());
 $('.x', sheet).addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
 note.addEventListener('input', draw);
 try {                                                           // رجوع من واتساب: الصينية زي ما هي
   const was = JSON.parse(sessionStorage.getItem('tray') || '[]');
-  if (Array.isArray(was)) was.slice(0, 60).forEach((r) => { const i = Array.isArray(r) && items.find((x) => x.n === r[0] && x.btn); if (i && Number.isInteger(r[1])) { i.q = clamp(r[1], 0, 50); if (i.q) order.push(i); } });
+  if (Array.isArray(was)) was.slice(0, 60).forEach((r) => { const i = Array.isArray(r) && items.find((x) => x.n === r[0] && can(x)); if (i && Number.isInteger(r[1])) { i.q = clamp(r[1], 0, 50); if (i.q) order.push(i); } });
 } catch { /* مفيش حاجة محفوظة */ }
 draw();
 
 /* ---------- تشرب إيه؟ الصينية بتلف، وكل مشروب بيتعمل قدامك ---------- */
-const films = items.filter((i) => i.k), drinks = films.filter((i) => !i.look), smoke = films.filter((i) => i.look), still = (i) => `img/d/${i.k}.webp`;
+const films = items.filter((i) => i.k), drinks = films.filter((i) => !i.look), smoke = films.filter((i) => i.look), still = (i, big) => `img/d/${i.k}${big ? '-l' : ''}.webp`;
 let openReel = () => {};
 const pours = $('#drinks');
 if (pours && !framed && drinks.length) {
   const rail = $('.rail', pours), dial = $('.dial', pours), disc = $('.disc', pours), cam = screens(), cards = [], first = [];
-  const list = [...drinks].sort((x, y) => x.a - y.a || y.star - x.star), dir = getComputedStyle(rail).direction === 'rtl' ? -1 : 1;
+  const list = [...drinks].sort((x, y) => x.a - y.a || y.star - x.star), dir = root.dir === 'rtl' ? -1 : 1;
   list.forEach((i, k) => { if (first[i.a] === undefined) first[i.a] = k; });
-  let now = -1, here = false, tick = 0, gap = 1, spun = 0, timer = 0, held = null;
+  let now = -1, here = false, tick = 0, gap = 1, spun = 0, timer = 0, held = null, big = false;
   const to = (k, how = 'smooth') => rail.scrollTo({ left: dir * clamp(k, 0, list.length - 1) * gap, behavior: calm ? 'instant' : how });
   const pour = () => {
     if (!here || now < 0 || busy()) return;
-    const v = cam.cue(cards[now].firstChild, list[now].k); again(v); play(v);
-    if (cards[now + 1]) cam.cue(cards[now + 1].firstChild, list[now + 1].k);
+    const k = now, v = cam.cue(cards[k].firstChild, list[k].k); again(v); play(v);
+    const after = () => { if (here && now === k && cards[k + 1]) cam.cue(cards[k + 1].firstChild, list[k + 1].k); };   // اللي بعده بيتجهز بعد ما ده يشتغل
+    if (v.readyState > 2) after(); else v.addEventListener('playing', after, { once: true });
   };
   // الصينية واقفة على نوع المشروب، وبتلف مع صباعك وانت داخل على النوع اللي بعده
   const angle = (f) => { const k = clamp(Math.floor(f), 0, list.length - 1), a = list[k].a, b = (list[k + 1] || list[k]).a, t = clamp(f - k); return 45 * (a + (b - a) * t * t * (3 - 2 * t)) + (a === b ? 4 * Math.sin(Math.PI * t) : 0); };
@@ -209,27 +229,29 @@ if (pours && !framed && drinks.length) {
     if (k === now) return;
     if (cards[now]) cards[now].classList.remove('on');
     now = k; cards[k].classList.add('on'); cam.stop(); clearTimeout(timer); timer = setTimeout(pour, 160);
-    for (let j = Math.max(0, k - 2); j < Math.min(list.length, k + 4); j++) $$('img[data-src]', cards[j]).forEach((m) => { m.src = m.dataset.src; delete m.dataset.src; });
+    for (let j = Math.max(0, k - 3); j < Math.min(list.length, k + 5); j++) fill(j);
   };
   const jump = (a, was = spun + angle(now)) => {                  // أقصر لفة للنوع اللي اتداس عليه
     spun = 360 * Math.round((was - 45 * a) / 360); disc.classList.add('spin'); disc.style.transform = `rotate(${spun + 45 * a}deg)`; rail.classList.add('swap'); cam.stop();
     setTimeout(() => { to(first[a], 'instant'); turn(); rail.classList.remove('swap'); }, calm ? 0 : 180); setTimeout(() => disc.classList.remove('spin'), 900);
   };
+  const fill = (k) => {
+    const li = cards[k], i = list[k]; if (li.firstChild) return;
+    const win = el('button', 'win'), m = el('img'), lab = el('div', 'lab plate'), t = el('div'), b = el('button'), pk = el('img', 'puck');
+    win.type = b.type = 'button'; m.alt = pk.alt = ''; m.width = 360; m.height = 640; pk.width = pk.height = 58; m.decoding = pk.decoding = 'async'; m.src = still(i, big); pk.src = i.pic.src;
+    win.setAttribute('aria-label', `شوف ${i.n} على الشاشة كلها`); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`);
+    win.append(m); t.append(el('h3', '', i.n), el('b', '', money(i.p))); b.append(pk); lab.append(t, b); li.append(win, lab);
+    win.addEventListener('click', () => { if (k !== now) to(k); else openReel(list, k, win, (j) => { to(j, 'instant'); turn(); }); }); hook(i, b, pk);
+  };
   const build = () => {
-    const F = document.createDocumentFragment();
-    list.forEach((i, k) => {
-      const li = el('li', 'pour'), win = el('button', 'win'), m = el('img'), lab = el('div', 'lab plate'), t = el('div'), b = el('button'), pk = el('img', 'puck');
-      win.type = b.type = 'button'; m.alt = pk.alt = ''; m.width = 360; m.height = 640; pk.width = pk.height = 58; m.dataset.src = still(i); pk.dataset.src = i.pic.src; m.decoding = pk.decoding = 'async';
-      win.setAttribute('aria-label', `شوف ${i.n} على الشاشة كلها`); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`); if (i.q) b.dataset.q = i.q;
-      win.append(m); t.append(el('h3', '', i.n), el('b', '', money(i.p))); b.append(pk); lab.append(t, b); li.append(win, lab); cards.push(li); F.append(li);
-      win.addEventListener('click', () => { if (k !== now) to(k); else openReel(list, k, win, (j) => { to(j, 'instant'); turn(); }); }); hook(i, b, pk);
-    });
+    if (cards.length) return; const F = document.createDocumentFragment(); list.forEach(() => { const li = el('li', 'pour'); cards.push(li); F.append(li); });
     rail.append(F); size();
   };
-  const size = () => { if (cards.length) { gap = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) || 1; turn(); } };
+  const size = () => { if (cards.length) { gap = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft) || 1; big = cards[0].offsetWidth * devicePixelRatio > 430; turn(); } };
   rail.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(turn); }, { passive: true });
   addEventListener('resize', size); resume.push(pour);
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); build(); } }, { rootMargin: '150% 0px' }).observe(rail);
+  if (!off) addEventListener('load', () => setTimeout(() => idle(build), 1500), { once: true });     // الشريط بيتجهز بدري، فلما تنزله تلاقيه
   new IntersectionObserver(([e]) => { here = e.isIntersecting; if (here) pour(); else cam.stop(); }, { threshold: .3 }).observe(rail);
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) cam.drop(); }, { rootMargin: '200% 0px' }).observe(rail);
   // لف الصينية بصباعك، أو دوس على كوباية فيها
@@ -247,14 +269,15 @@ if (pours && !framed && drinks.length) {
 /* ---------- المنيو نفسه بيصب: كوباية ورا كوباية قدام عينك ---------- */
 if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
   const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(films.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
+  const size = (i) => (!mini && i.el.offsetWidth * Math.min(devicePixelRatio, 3) > 480 ? '-m' : '-s');
   const next = () => {                                            // اللي بعدها، ولما كل اللي قدامك يتصب مرتين كفاية لحد ما تتحرك
     const L = [...near].sort((a, b) => a - b); let F = L.filter((k) => !done.has(k));
     if (!F.length) { if (++rounds > 1) return -1; done.clear(); F = L; }
     const n = F.find((k) => k > now); return n === undefined ? (F.length ? F[0] : -1) : n;
   };
   const pour = (k) => {
-    if (busy() || !films[k]) return;
-    const i = films[k], v = cam.cue(i.see, i.k, !mini && i.el.offsetWidth * Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2) > 280 ? '-m' : '-s'); now = k; done.add(k);
+    if (busy() || !films[k]) return; dress(films[k]);
+    const i = films[k], v = cam.cue(i.see, i.k, size(i)); now = k; done.add(k);
     v.onended = () => { stop(v); if (now === k) now = -1; };
     v.ontimeupdate = () => { if (!v.duration || (slow ? v.duration - v.currentTime > .85 : v.currentTime < 1.1) || performance.now() - moved < 260) return; v.ontimeupdate = null; const n = next(); if (n >= 0 && n !== k) pour(n); };
     play(v);
@@ -271,7 +294,7 @@ if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
   films.forEach((i, k) => { eye.observe(i.el); i.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || performance.now() - moved < 260) return; if (now !== k) cam.stop(); pour(k); }); });   // الماوس على كوباية: تتصب
   addEventListener('scroll', () => { moved = performance.now(); wait(); }, { passive: true }); resume.push(() => { now = -1; wait(); });   // والصفحة بتتحرك مابنبدأش فيلم جديد
 }
-[drinks, smoke].forEach((L) => L.forEach((i, k) => i.see && i.see.addEventListener('click', () => openReel(L, k, i.see, (j) => { const r = L[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); }))));   // الشيشة لوحدها: اللي بيقلب في المشاريب مايوصلهاش
+look = (i) => { const L = i.look ? smoke : drinks; openReel(L, L.indexOf(i), i.see, (j) => { const r = L[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); }); };   // الشيشة لوحدها: اللي بيقلب في المشاريب مايوصلهاش
 
 /* ---------- المشروب على الشاشة كلها: اسحب لفوق للي بعده ---------- */
 const reel = $('#reel');
@@ -288,7 +311,7 @@ if (reel && !framed && drinks.length) {
   const fill = (k) => {
     const s = slides.children[k], i = list[k]; if (!s || s.firstChild) return;
     const shot = el('div', 'shot'), m = el('img'), say = el('div', 'say'), t = el('p', 'tag'), b = el('button', 'btn put'), pk = el('img', 'puck');
-    m.src = still(i); m.alt = ''; s.setAttribute('aria-label', i.n); shot.append(m); t.append(el('b', '', money(i.p)), 'جنيه'); say.append(el('h2'), t); s.append(shot, say); write(s, i);
+    m.src = still(i, true); m.alt = ''; s.setAttribute('aria-label', i.n); shot.append(m); t.append(el('b', '', money(i.p)), 'جنيه'); say.append(el('h2'), t); s.append(shot, say); write(s, i);
     if (i.look) { s.append(el('p', 'put adult', $('p', i.el.closest('.g')).textContent)); return; }
     pk.src = i.pic.src; pk.alt = ''; b.type = 'button'; b.append(pk, el('span')); s.append(b);
     b.addEventListener('click', () => { set(i, i.q + 1); fly(i, pk); });

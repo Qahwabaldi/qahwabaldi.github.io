@@ -24,12 +24,14 @@ const load = (v) => {                                            // كل شاش�
   v.preload = 'auto'; v.src = `v/${w && !(mini && w.endsWith('-w')) ? w : v.dataset.v}${v.dataset.z || (mini ? '-m' : '')}.mp4`;
 };
 const full = (v) => v.readyState > 3 || !!v.error;                // اتحمّل كفاية، فاللي بعده ياخد دوره
-const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(() => f({ timeRemaining: () => 5 }), 40);
+const idle = window.requestIdleCallback ? (f, timeout = 1200) => requestIdleCallback(f, { timeout }) : (f) => setTimeout(() => f({ timeRemaining: () => 5 }), 40);
 const drop = (v) => { if (want.has(v) || !v.getAttribute('src')) return; v.classList.remove('on'); v.removeAttribute('src'); v.load(); };   // البعيد بيتقفل عشان الموبايل يفضل خفيف
 const go = (v) => { if (document.hidden) return; if (v.ended) v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); };
 const play = (v) => { if (off || want.has(v)) return; want.add(v); load(v); go(v); };
 const stop = (v) => { if (want.delete(v)) v.pause(); };
 const run = (v, on) => (on ? play(v) : stop(v));
+const rest = () => root.classList.add('rest');                    // خشب الترابيزة بيتحمّل بعد الافتتاحية
+addEventListener('scroll', rest, { once: true, passive: true }); if (document.readyState === 'complete') rest(); else addEventListener('load', () => idle(rest), { once: true });
 $$('video').forEach((v) => { v.muted = true; v.addEventListener('playing', () => v.classList.add('on')); });
 const wake = () => want.forEach((v) => { if (v.paused && !v.ended) go(v); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) want.forEach((v) => v.pause()); else wake(); });
@@ -192,8 +194,8 @@ const dress = (i) => {
   if (i.el.classList.contains('v')) i.el.replaceWith(b); else { i.el.append(b); i.el.classList.add('can'); }
   i.btn = b; hook(i, b, i.pic);
 };
-const todo = [...items], some = (t) => { do { if (!todo.length) return; dress(todo.shift()); } while (t.timeRemaining() > 3); idle(some); };
-requestAnimationFrame(() => idle(some));
+const todo = [...items], some = (t) => { let n = 24; do { if (!todo.length) return; dress(todo.shift()); } while (--n > 0 || t.timeRemaining() > 4); idle(some, 200); };   // شوية شوية، عشان الصفحة ماتقفش
+requestAnimationFrame(() => idle(some, 200));
 $('.shout', tray).addEventListener('click', () => sheet.showModal());
 $('.x', sheet).addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
@@ -269,7 +271,7 @@ if (pours && !framed && drinks.length) {
 /* ---------- المنيو نفسه بيصب: كوباية ورا كوباية قدام عينك ---------- */
 if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
   const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(films.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
-  const size = (i) => (!mini && i.el.offsetWidth * Math.min(devicePixelRatio, 3) > 480 ? '-m' : '-s');
+  const quick = !mini && !(net.downlink < 4), size = (i) => { const px = i.el.offsetWidth * Math.min(devicePixelRatio, 3); return px > 800 && quick ? '' : px > 430 ? '-m' : '-s'; };   // البلاطة الكبيرة بتاخد الفيلم الكبير
   const next = () => {                                            // اللي بعدها، ولما كل اللي قدامك يتصب مرتين كفاية لحد ما تتحرك
     const L = [...near].sort((a, b) => a - b); let F = L.filter((k) => !done.has(k));
     if (!F.length) { if (++rounds > 1) return -1; done.clear(); F = L; }

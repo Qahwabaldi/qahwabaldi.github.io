@@ -50,7 +50,7 @@ video.on{opacity:1}
 .dishes{display:contents}
 .edge{display:block;position:relative;height:0;pointer-events:none}
 .edge video,.edge img{position:absolute;inset:auto 0 0;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover}
-.edge video{mix-blend-mode:screen}
+.edge video,.edge img{mix-blend-mode:screen}
 .edge video,.edge img{transform:translateY(102%);transition:transform .38s var(--in),opacity .3s}
 .edge.go video,.edge.go img{transform:none}
 .hero .fire img{transition:opacity .3s}
@@ -59,7 +59,8 @@ video.on{opacity:1}
 .hero{--w:100vw;--at:calc(84vh - 58.5vw);--at:calc(84svh - 58.5vw)}
 .hero h1{position:absolute;inset-inline:0;top:max(4.35rem,9.6svh);padding-inline:calc(var(--pad) + .3rem);font-size:min(39vw,19.4vh);font-size:min(39vw,19.4svh);line-height:.93;white-space:nowrap}
 .hero .fire{position:absolute;top:var(--at);left:0;width:100vw;height:63.4vw;max-width:none;margin-top:-63.4vw;object-fit:cover;pointer-events:none}
-.hero video.fire{mix-blend-mode:screen;transition:opacity .34s linear}
+.hero .fire{mix-blend-mode:screen}
+.hero video.fire{transition:opacity .34s linear}
 .hero .fire img{width:100%;height:100%;object-fit:cover}
 .hero .food{position:absolute;top:calc(var(--at) - var(--w)*.1979);left:calc(50% - var(--w)/2);width:var(--w);height:auto;max-width:none;aspect-ratio:1440/1860}
 .js .hero:not(.burning) .warm{animation-play-state:paused}
@@ -112,7 +113,8 @@ video.on{opacity:1}
 .offers{padding-bottom:clamp(2.6rem,9vw,5rem)}
 
 /* ---------- الترابيزة من فوق: المشاريب والمنيو ---------- */
-.table{position:relative;background:#24140c url(../img/table.webp) 50% 0/max(100%,960px) auto}
+.table{position:relative;background:#24140c url(../img/table-l.webp) 50% 0/max(100%,680px) auto}
+.js:not(.rest) .table{background-image:none}
 .pours{position:relative;overflow:hidden;padding-top:clamp(2.6rem,9vw,5rem);background:linear-gradient(#050201,#05020100 7rem)}
 .pours h2{padding-inline:var(--pad);font-size:clamp(4.4rem,23vw,10rem);line-height:1.04;white-space:nowrap}
 .how{padding-inline:var(--pad);font-weight:800;font-size:1.06rem;color:var(--soft)}
@@ -413,7 +415,7 @@ footer p+p{margin-top:.35rem}
  .real{grid-template-columns:repeat(2,minmax(0,15rem))}
 }
 @media (min-aspect-ratio:1/1){
- .slide{background:#1b0f09 url(../img/table.webp) 50%/cover}
+ .slide{background:#1b0f09 url(../img/table-l.webp) 50%/cover}
  .slide .shot{inset:0 auto 0 max(6vw,4rem);width:56.25vh;width:56.25svh;box-shadow:0 0 70px #000}
  .slide .shot::after,.slide .shot::before{display:none}
  .slide .say{inset:21vh max(5vw,2.4rem) auto calc(max(6vw,4rem) + 56.25vh + 5vw)}

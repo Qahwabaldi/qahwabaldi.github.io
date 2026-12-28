@@ -231,6 +231,30 @@ button.v[data-q]::after{content:attr(data-q);background:var(--red)}
 .found .film .n{font:800 1rem/1.2 Almarai,sans-serif}
 .found .film b{font-size:1.6rem}
 
+/* الأكل: نفس البلاطات، بس على نار، وللسندوتش سعرين */
+.film.slim.w3{height:72vw}
+.film.slim.w2{height:46vw}
+.film small{position:relative;z-index:1;font-size:.9rem;line-height:1.45;color:#f0e2c6;text-shadow:0 1px 5px #000}
+.film:not(.w2,.w3) small{display:none}
+.fdt :is(.still,video){object-position:50% 56%}
+.film.fdt[data-k=t145] :is(.still,video){object-position:50% 22%}
+/* البوكس لازم يبان اللي جواه */
+@media (max-width:699px){.film.fdt.w3[data-k=t141]{height:118vw}.film.fdt.w3[data-k=t141] :is(.still,video){object-position:50% 90%}
+ .cat h2 .soon-only{position:absolute;inset:auto auto -1.55rem 0;margin:0}}
+.pr{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 .75rem}
+.film:has(.see) .pr{position:absolute;inset:auto .6rem .35rem;pointer-events:none}
+.film.two .see{padding-bottom:3.05rem}
+.film.two.w3 .see{padding-bottom:3.9rem}
+.film .v{justify-items:start}
+.film .v em{font:800 .8rem/1.1 Almarai,sans-serif;color:var(--soft);text-shadow:0 1px 4px #000}
+.film .v b{font-size:1.45rem}
+.film.w3 .v em{font-size:1rem}
+.film.w3 .v b{font-size:2.3rem}
+.film .pr button.v{pointer-events:auto;width:auto;min-width:3.1rem;min-height:46px;margin:0;padding:.15rem .4rem .1rem;border-color:#e8b75f80;background:#0d0603c9}
+.film .pr button.v::after{top:-.75rem;left:-.5rem;min-width:1.35rem;height:1.35rem;font-size:.8rem}
+.film.two:has(button.v) .see{padding-bottom:3.6rem}
+.film.two.w3:has(button.v) .see{padding-bottom:4.9rem}
+
 /* إضافة الفحم: أول حاجة في المشاريب السخنة */
 .ember .it{display:block;justify-items:stretch;margin-inline:calc(var(--pad)*-1);text-align:start;background:#100805}
 .ember .glow{position:relative;overflow:hidden;aspect-ratio:16/10}
@@ -259,6 +283,12 @@ button.v[data-q]::after{content:attr(data-q);background:var(--red)}
 .put{position:absolute;z-index:2;inset:auto var(--pad) calc(1.3rem + env(safe-area-inset-bottom));min-height:66px;font-size:1.2rem;gap:.8rem;transition:bottom .4s var(--in),filter .2s,transform .2s var(--in)}
 .put .puck{width:52px;height:52px;margin-block:-.2rem}
 .has-tray .put{bottom:calc(8.7rem + env(safe-area-inset-bottom))}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.duo .btn{min-height:66px;gap:.5rem;padding-inline:.6rem;font-size:1.12rem}
+.slide .tag span+span{margin-inline-start:1rem}
+.slide .what{width:fit-content;max-width:22.5em;margin-top:.45rem;padding:.35rem .75rem .5rem;background:#0d0603c4;font-weight:800;font-size:1.02rem;line-height:1.55;text-wrap:pretty}
+@media (min-aspect-ratio:1/1){.slide .what{padding:0;background:none;text-shadow:0 1px 6px #000}}
+@media (max-width:699px){.duo .btn :is(img,svg,.ic){display:none}}
 .adult{padding:.8rem .5rem .9rem;font-size:.94rem;background:#050201c9;outline:1.5px solid var(--dim);outline-offset:-5px;font-weight:800;line-height:1.5;text-align:center;min-height:0}
 .reel .x{position:absolute;z-index:3;top:max(.4rem,env(safe-area-inset-top));left:.4rem;float:none;width:54px;height:54px;color:var(--cream);font-size:2.2rem;text-shadow:0 1px 8px #000}
 .pull{position:absolute;z-index:3;inset:auto 0 calc(6.4rem + env(safe-area-inset-bottom));text-align:center;font-weight:800;text-shadow:0 1px 8px #000;pointer-events:none;animation:pull 1.8s var(--in) infinite}
@@ -372,6 +402,24 @@ footer p+p{margin-top:.35rem}
  .ask input{max-width:30rem}
  .deals{margin-top:-9rem}
 }
+@media (min-width:700px){
+ .fd{--h:clamp(15.5rem,21.5vw,22rem)}
+ .fd.big{--h:clamp(19rem,30vw,31rem)}
+ .c1{--n:1}.c2{--n:2}.c3{--n:3}.c4{--n:4}.c6{--n:6}.c7{--n:7}
+ .g.films.fd ul{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+ .fd .film,.fd .film.w2,.fd .film.w3,.fd .film.slim{height:var(--h);aspect-ratio:auto}
+ .found .fd ul{grid-template-columns:repeat(auto-fill,minmax(11.6rem,1fr))}
+ .fd.big .n,.fd.c1 .n,.fd.c2 .n{font:400 clamp(1.6rem,2.3vw,2.5rem)/1.05 Rakkas,serif}
+ .fd.big b,.fd.c1 b,.fd.c2 b{font-size:clamp(1.6rem,2.2vw,2.4rem)}
+ .film.two.w3 .see{padding-bottom:3.05rem}.film.two.w3:has(button.v) .see{padding-bottom:3.6rem}
+ .film.w3 .v em{font-size:.8rem}.film.w3 .v b{font-size:1.45rem}
+ .fd .film:not(.w2,.w3) small{display:block}
+ .fd .film small{max-width:30em}
+ .fd .film[data-k=t141] :is(.still,video){inset:0 auto 0 0;width:64%;object-position:50% 86%;-webkit-mask-image:linear-gradient(90deg,#000 74%,transparent);mask-image:linear-gradient(90deg,#000 74%,transparent)}
+ .fd .film[data-k=t141] small{max-width:min(36%,17em)}
+}
+@media (min-width:700px) and (max-width:1179px){.fd.c7{--n:4}.fd.c7 .film.w3{grid-column:span 2}}
+@media (min-width:700px) and (max-width:959px){.fd.c6{--n:3}}
 @media (min-width:700px) and (max-aspect-ratio:1/1){
  #shisha ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -443,6 +491,10 @@ footer p+p{margin-top:.35rem}
  .g:not(.half,.long,.c9,.films)>ul{grid-template-columns:repeat(var(--n,3),7.6rem)}
  .c2{--n:2}.c3{--n:3}.c4{--n:4}.c5{--n:5}.c6{--n:6}.c7{--n:7}.c8{--n:8}
  .g.half,.g.films,.ember{flex:1 1 100%}
+ .groups:has(.fd){column-gap:1.4rem}
+ .g.half2{flex:1 1 calc(50% - .7rem)}
+ .g.half2.a2{flex-basis:calc(34% - .7rem);flex-grow:0}
+ .g.half2.a4{flex-basis:calc(66% - .8rem);flex-grow:1}
 }
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}

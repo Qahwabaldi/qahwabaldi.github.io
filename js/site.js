@@ -254,7 +254,7 @@ if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
   };
   const pour = (k) => {
     if (busy() || !films[k]) return;
-    const i = films[k], v = cam.cue(i.see, i.k, (innerWidth < 700 ? /w[23]/.test(i.el.className) : devicePixelRatio > 1.3 && !mini) ? '-m' : '-s'); now = k; done.add(k);
+    const i = films[k], v = cam.cue(i.see, i.k, !mini && i.el.offsetWidth * Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2) > 280 ? '-m' : '-s'); now = k; done.add(k);
     v.onended = () => { stop(v); if (now === k) now = -1; };
     v.ontimeupdate = () => { if (!v.duration || (slow ? v.duration - v.currentTime > .85 : v.currentTime < 1.1) || performance.now() - moved < 260) return; v.ontimeupdate = null; const n = next(); if (n >= 0 && n !== k) pour(n); };
     play(v);

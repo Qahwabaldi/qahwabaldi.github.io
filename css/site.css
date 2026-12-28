@@ -209,6 +209,8 @@ button.v[data-q]::after{content:attr(data-q);background:var(--red)}
 .film:has(.see){display:block}
 .film .still,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .film.w3 .still,.film.w3 video{object-position:50% 52%}
+#shisha .film[data-k=t172] :is(.still,video){transform:scale(1.38) translate(-1%,-13%)}
+#shisha .film[data-k=t173] :is(.still,video){transform:scale(1.25) translateY(-9%)}
 @media (max-width:699px){.film.w3[data-k=t066] .still,.film.w3[data-k=t066] video{object-position:50% 88%}}
 .film:not(:has(.see))::after,.see::after{content:"";position:absolute;inset:44% 0 0;background:linear-gradient(#05020100,#050201c4 58%,#050201e8);pointer-events:none}
 .film .n,.film b{position:relative;z-index:1;text-shadow:0 1px 5px #000}
@@ -337,7 +339,7 @@ footer p+p{margin-top:.35rem}
 @media (min-width:700px){
  .rail{--c:17rem;gap:2.2rem}
  .g.films ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:3px;margin-inline:0}
- #shisha ul{grid-template-columns:repeat(2,minmax(0,17rem))}
+ #shisha ul{grid-template-columns:repeat(5,minmax(0,1fr))}
  .film,.film.w2,.film.w3,.found .film{height:auto;aspect-ratio:2/3}
  .see{position:absolute;inset:0}
  .film.w2 .n,.film.w3 .n{font:800 1rem/1.2 Almarai,sans-serif}
@@ -353,7 +355,15 @@ footer p+p{margin-top:.35rem}
  .ask input{max-width:30rem}
  .deals{margin-top:-9rem}
 }
+@media (min-width:700px) and (max-aspect-ratio:1/1){
+ #shisha ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #shisha .film{grid-column:span 2}
+ #shisha .film.w2{grid-column:span 3;aspect-ratio:4/5}
+}
 @media (min-width:960px){
+ #shisha .film .n{font:400 clamp(1.5rem,2vw,2.3rem)/1.05 Rakkas,serif}
+ #shisha .film b{font-size:clamp(1.6rem,2vw,2.3rem)}
+ #shisha .see,#shisha .film:not(:has(.see)){padding:0 .9rem .7rem}
  .cat:has(.films){--w:min(94vw,1620px);width:var(--w);margin-inline:calc(50% - var(--w)/2)}
  .g.films ul{grid-template-columns:repeat(auto-fill,minmax(11.6rem,1fr))}
  .offers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:center}

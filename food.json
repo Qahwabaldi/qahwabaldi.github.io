@@ -1,0 +1,335 @@
+[
+{
+"f": "f01",
+"c": "Sandwiches",
+"en": "Kofta Baladi Sandwich",
+"ar": "كفتة بلدي",
+"de": "Kofta sandwich in Egyptian baladi bread",
+"da": "سندوتش كفتة في عيش بلدي",
+"p": "40"
+},
+{
+"f": "f02",
+"c": "Sandwiches",
+"en": "Kofta French Bread Sandwich",
+"ar": "كفتة فرنساوي",
+"de": "Kofta sandwich in a long French bread roll",
+"da": "سندوتش كفتة في عيش فرنساوي",
+"p": "55"
+},
+{
+"f": "f03",
+"c": "Sandwiches",
+"en": "Sausage Baladi Sandwich",
+"ar": "سجق بلدي",
+"de": "Egyptian sausage sandwich in baladi bread",
+"da": "سندوتش سجق في عيش بلدي",
+"p": "40"
+},
+{
+"f": "f04",
+"c": "Sandwiches",
+"en": "Sausage French Bread Sandwich",
+"ar": "سجق فرنساوي",
+"de": "Egyptian sausage sandwich in a long French bread roll",
+"da": "سندوتش سجق في عيش فرنساوي",
+"p": "55"
+},
+{
+"f": "f05",
+"c": "Sandwiches",
+"en": "Liver Baladi Sandwich",
+"ar": "كبدة بلدي",
+"de": "Liver sandwich in Egyptian baladi bread",
+"da": "سندوتش كبدة في عيش بلدي",
+"p": "40"
+},
+{
+"f": "f06",
+"c": "Sandwiches",
+"en": "Liver French Bread Sandwich",
+"ar": "كبدة فرنساوي",
+"de": "Liver sandwich in a long French bread roll",
+"da": "سندوتش كبدة في عيش فرنساوي",
+"p": "55"
+},
+{
+"f": "f07",
+"c": "Sandwiches",
+"en": "Mix Baladi Sandwich",
+"ar": "مكس بلدي",
+"de": "Kofta, sausage and liver together in baladi bread",
+"da": "كفتة وسجق وكبدة مع بعض في عيش بلدي",
+"p": "45"
+},
+{
+"f": "f08",
+"c": "Sandwiches",
+"en": "Mix French Bread Sandwich",
+"ar": "مكس فرنساوي",
+"de": "Kofta, sausage and liver together in a long French bread roll",
+"da": "كفتة وسجق وكبدة مع بعض في عيش فرنساوي",
+"p": "60"
+},
+{
+"f": "f09",
+"c": "Sandwiches",
+"en": "Fries Baladi Sandwich",
+"ar": "بطاطس بلدي",
+"de": "French fries in baladi bread",
+"da": "بطاطس مقلية في عيش بلدي",
+"p": "20"
+},
+{
+"f": "f10",
+"c": "Sandwiches",
+"en": "Fries French Bread Sandwich",
+"ar": "بطاطس فرنساوي",
+"de": "French fries in a long French bread roll",
+"da": "بطاطس مقلية في عيش فرنساوي",
+"p": "35"
+},
+{
+"f": "f11",
+"c": "Sandwiches",
+"en": "Fries and Egg Baladi Sandwich",
+"ar": "بطاطس بيض بلدي",
+"de": "French fries and egg in baladi bread",
+"da": "بطاطس مقلية وبيض في عيش بلدي",
+"p": "40"
+},
+{
+"f": "f12",
+"c": "Sandwiches",
+"en": "Fries and Egg French Bread Sandwich",
+"ar": "بطاطس بيض فرنساوي",
+"de": "French fries and egg in a long French bread roll",
+"da": "بطاطس مقلية وبيض في عيش فرنساوي",
+"p": "45"
+},
+{
+"f": "f13",
+"c": "Sandwiches",
+"en": "Cheddar Fries Sandwich",
+"ar": "بطاطس شيدر",
+"de": "French fries with cheddar sauce in baladi bread",
+"da": "سندوتش بطاطس مقلية بصوص الشيدر في عيش بلدي",
+"p": "45"
+},
+{
+"f": "f14",
+"c": "Crispy Chicken Sandwiches",
+"en": "Round Chicken Tasty",
+"ar": "راوند تشيكن تيستي",
+"de": "Crispy chicken strips with tasty sauce, mozzarella sticks, lettuce, turkey and cheese sauce, served with fries",
+"da": "قطع استربس مع صوص التيستي وأصابع موتزاريلا ستيكس، خس وتركي وصوص جبنة، مع بطاطس",
+"p": "245"
+},
+{
+"f": "f15",
+"c": "Crispy Chicken Sandwiches",
+"en": "Round Chicken Ranch",
+"ar": "راوند تشيكن رانش",
+"de": "Crispy chicken strips with ranch sauce, cheese sauce, lettuce and turkey, served with fries",
+"da": "قطع استربس مع صوص الرانش وصوص الجبنة، خس وتركي، مع بطاطس",
+"p": "190"
+},
+{
+"f": "f16",
+"c": "Crispy Chicken Sandwiches",
+"en": "Round Chicken BBQ",
+"ar": "راوند تشيكن باربكيو",
+"de": "Crispy chicken strips with barbecue sauce, lettuce, cheese sauce and turkey, served with a small packet of fries",
+"da": "قطع استربس مع صوص الباربكيو، خس وصوص جبنة وتركي، مع باكيت بطاطس صغير",
+"p": "205"
+},
+{
+"f": "f17",
+"c": "Hawawshi",
+"en": "Plain Hawawshi",
+"ar": "حواوشي سادة",
+"de": "Seasoned minced meat in crispy baladi bread",
+"da": "لحمة مفرومة متبلة في رغيف بلدي مقرمش",
+"p": "75"
+},
+{
+"f": "f18",
+"c": "Hawawshi",
+"en": "Special Hawawshi",
+"ar": "حواوشي مخصوص",
+"de": "Hawawshi with our special mix in crispy baladi bread",
+"da": "حواوشي بالخلطة المخصوصة في رغيف بلدي مقرمش",
+"p": "100"
+},
+{
+"f": "f19",
+"c": "Hawawshi",
+"en": "Hawawshi with Mozzarella",
+"ar": "حواوشي موتزاريلا",
+"de": "Seasoned minced meat with mozzarella cheese in crispy baladi bread",
+"da": "لحمة مفرومة متبلة مع جبنة موتزاريلا في رغيف بلدي",
+"p": "95"
+},
+{
+"f": "f20",
+"c": "Hawawshi",
+"en": "Hawawshi with Sausage",
+"ar": "حواوشي سجق",
+"de": "Seasoned minced meat with Egyptian sausage in crispy baladi bread",
+"da": "لحمة مفرومة متبلة مع سجق في رغيف بلدي",
+"p": "120"
+},
+{
+"f": "f21",
+"c": "Hawawshi",
+"en": "Hawawshi with Egg",
+"ar": "حواوشي بيض",
+"de": "Seasoned minced meat with egg in crispy baladi bread",
+"da": "لحمة مفرومة متبلة مع بيض في رغيف بلدي",
+"p": "90"
+},
+{
+"f": "f22",
+"c": "Hawawshi",
+"en": "Hawawshi with Pastrami",
+"ar": "حواوشي بسطرمة",
+"de": "Seasoned minced meat with pastrami (basterma) in crispy baladi bread",
+"da": "لحمة مفرومة متبلة مع بسطرمة في رغيف بلدي",
+"p": "160"
+},
+{
+"f": "f23",
+"c": "Meals",
+"en": "Tender Meal",
+"ar": "تندر ميل",
+"de": "4 crispy chicken strips with fries, rice, coleslaw, ketchup and a kaiser roll",
+"da": "4 قطع استربس، بطاطس، رز، كولسلو، كاتشب وكايسر",
+"p": "230"
+},
+{
+"f": "f24",
+"c": "Meals",
+"en": "Winner Meal",
+"ar": "وينر ميل",
+"de": "6 crispy chicken strips with fries, rice, coleslaw, ketchup and a kaiser roll",
+"da": "6 قطع استربس، بطاطس، رز، كولسلو، كاتشب وكايسر",
+"p": "295"
+},
+{
+"f": "f25",
+"c": "Meals",
+"en": "Mix Box",
+"ar": "ميكس بوكس",
+"de": "Kofta sandwich, sausage sandwich, liver sandwich and hawawshi, with a packet of fries",
+"da": "سندوتش كفتة وسندوتش سجق وسندوتش كبدة وحواوشي، ومعاهم باكيت بطاطس",
+"p": "225"
+},
+{
+"f": "f26",
+"c": "Fries",
+"en": "Plain Fries",
+"ar": "فريز سادة",
+"de": "Crispy fried potatoes",
+"da": "بطاطس مقلية مقرمشة",
+"p": "45"
+},
+{
+"f": "f27",
+"c": "Fries",
+"en": "Cheese Fries",
+"ar": "فريز تشيز",
+"de": "French fries topped with cheese sauce",
+"da": "بطاطس مقلية بصوص الجبنة",
+"p": "75"
+},
+{
+"f": "f28",
+"c": "Fries",
+"en": "Chicken Cheese Fries",
+"ar": "فريز تشيكن تشيز",
+"de": "French fries topped with crispy chicken pieces and cheese sauce",
+"da": "بطاطس مقلية مع قطع فراخ كريسبي وصوص الجبنة",
+"p": "155"
+},
+{
+"f": "f29",
+"c": "Extras",
+"en": "Extra Fries in the Sandwich",
+"ar": "إضافة بطاطس على السندوتش",
+"de": "French fries added inside your sandwich",
+"da": "بطاطس مقلية بتتحط جوه السندوتش",
+"p": "20"
+},
+{
+"f": "f30",
+"c": "Extras",
+"en": "Tahini",
+"ar": "طحينة",
+"de": "Tahini dip on the side",
+"da": "طحينة على الجنب للغمس",
+"p": "20"
+},
+{
+"f": "f31",
+"c": "Extras",
+"en": "Green Salad",
+"ar": "سلطة خضراء",
+"de": "A side portion of green salad",
+"da": "طبق سلطة خضراء على الجنب",
+"p": "20"
+},
+{
+"f": "f32",
+"c": "Extras",
+"en": "Tasty Sauce",
+"ar": "صوص تيستي",
+"de": "A side of tasty sauce for dipping",
+"da": "صوص تيستي على الجنب للغمس",
+"p": "20"
+},
+{
+"f": "f33",
+"c": "Extras",
+"en": "Ranch Sauce",
+"ar": "صوص رانش",
+"de": "A side of ranch sauce for dipping",
+"da": "صوص رانش على الجنب للغمس",
+"p": "20"
+},
+{
+"f": "f34",
+"c": "Extras",
+"en": "Cheese Sauce",
+"ar": "صوص جبنة",
+"de": "A side of cheese sauce for dipping",
+"da": "صوص جبنة على الجنب للغمس",
+"p": "25"
+},
+{
+"f": "f35",
+"c": "Extras",
+"en": "BBQ Sauce",
+"ar": "صوص باربكيو",
+"de": "A side of barbecue sauce for dipping",
+"da": "صوص باربكيو على الجنب للغمس",
+"p": "20"
+},
+{
+"f": "f36",
+"c": "Appetizers",
+"en": "Fries Packet",
+"ar": "بطاطس باكت",
+"de": "A packet of French fries",
+"da": "باكت بطاطس مقلية",
+"p": "50"
+},
+{
+"f": "f37",
+"c": "Appetizers",
+"en": "Indomie",
+"ar": "اندومي",
+"de": "Cooked instant noodles",
+"da": "اندومي مطبوخ",
+"p": "35"
+}
+]

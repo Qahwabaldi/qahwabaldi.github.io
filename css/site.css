@@ -241,6 +241,7 @@ button.v[data-q]::after{content:attr(data-q);background:var(--red)}
 .put{position:absolute;z-index:2;inset:auto var(--pad) calc(1.3rem + env(safe-area-inset-bottom));min-height:66px;font-size:1.2rem;gap:.8rem;transition:bottom .4s var(--in),filter .2s,transform .2s var(--in)}
 .put .puck{width:52px;height:52px;margin-block:-.2rem}
 .has-tray .put{bottom:calc(8.7rem + env(safe-area-inset-bottom))}
+.adult{padding:.8rem .5rem .9rem;font-size:.94rem;background:#050201c9;outline:1.5px solid var(--dim);outline-offset:-5px;font-weight:800;line-height:1.5;text-align:center;min-height:0}
 .reel .x{position:absolute;z-index:3;top:max(.4rem,env(safe-area-inset-top));left:.4rem;float:none;width:54px;height:54px;color:var(--cream);font-size:2.2rem;text-shadow:0 1px 8px #000}
 .pull{position:absolute;z-index:3;inset:auto 0 calc(6.4rem + env(safe-area-inset-bottom));text-align:center;font-weight:800;text-shadow:0 1px 8px #000;pointer-events:none;animation:pull 1.8s var(--in) infinite}
 .has-tray .pull{display:none}
@@ -336,6 +337,7 @@ footer p+p{margin-top:.35rem}
 @media (min-width:700px){
  .rail{--c:17rem;gap:2.2rem}
  .g.films ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:3px;margin-inline:0}
+ #shisha ul{grid-template-columns:repeat(2,minmax(0,17rem))}
  .film,.film.w2,.film.w3,.found .film{height:auto;aspect-ratio:2/3}
  .see{position:absolute;inset:0}
  .film.w2 .n,.film.w3 .n{font:800 1rem/1.2 Almarai,sans-serif}

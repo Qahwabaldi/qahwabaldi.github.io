@@ -114,7 +114,7 @@ $$('.pick input').forEach((r) => r.addEventListener('change', () => showDeal(r.v
 if (deals.length) showDeal(($('.pick input:checked') || {}).value || deals[0].id);
 
 /* ---------- الصينية ---------- */
-const items = $$('[data-n][data-p]').map((e, id) => ({ el: e, id, n: e.dataset.n, p: Number(e.dataset.p), food: e.dataset.f === '1', k: e.dataset.k, a: Number(e.dataset.a), star: 's' in e.dataset, q: 0, btn: null, pic: e.dataset.k ? { src: `img/t/${e.dataset.k}.webp` } : ($('.top', e) || $('.top', e.closest('.it') || e) || $('img', e) || {}) }));
+const items = $$('[data-n][data-p]').map((e, id) => ({ el: e, id, n: e.dataset.n, p: Number(e.dataset.p), food: e.dataset.f === '1', k: e.dataset.k, a: Number(e.dataset.a), star: 's' in e.dataset, look: 'h' in e.dataset, q: 0, btn: null, pic: e.dataset.k ? { src: `img/t/${e.dataset.k}.webp` } : ($('.top', e) || $('.top', e.closest('.it') || e) || $('img', e) || {}) }));
 const foodOpen = root.dataset.food === 'open';
 const NUM = ['', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
 const money = (v) => String(Math.round(v * 100) / 100);
@@ -168,7 +168,8 @@ items.forEach((i) => {
   if (i.el.classList.contains('deal')) { i.btn = $('.btn', i.el); hook(i, i.btn, null); return; }
   if (i.k) {                                                    // مشروب: دوس على الصورة تشوفه بيتعمل، ودوس على + يتحط على الصينية
     const plus = el('button', 'plus'); i.see = el('button', 'see'); i.see.type = plus.type = 'button'; i.see.append(...i.el.childNodes);
-    i.see.setAttribute('aria-label', `شوف ${i.n}، ${money(i.p)} جنيه`); plus.setAttribute('aria-label', `زوّد ${i.n}`); i.el.append(i.see, plus); i.btn = plus; hook(i, plus, plus); return;
+    i.see.setAttribute('aria-label', `شوف ${i.n}، ${money(i.p)} جنيه`); i.el.append(i.see); if (i.look) return;      // الشيشة بتتشاف بس، مابتتطلبش من هنا
+    plus.setAttribute('aria-label', `زوّد ${i.n}`); i.el.append(plus); i.btn = plus; hook(i, plus, plus); return;
   }
   const b = el('button', i.el.classList.contains('v') ? 'v' : 'add'); b.type = 'button'; b.append(...i.el.childNodes); b.setAttribute('aria-label', `زوّد ${i.n}، ${money(i.p)} جنيه`);
   if (i.el.classList.contains('v')) i.el.replaceWith(b); else { i.el.append(b); i.el.classList.add('can'); }
@@ -185,7 +186,7 @@ try {                                                           // رجوع من
 draw();
 
 /* ---------- تشرب إيه؟ الصينية بتلف، وكل مشروب بيتعمل قدامك ---------- */
-const drinks = items.filter((i) => i.k), still = (i) => `img/d/${i.k}.webp`;
+const films = items.filter((i) => i.k), drinks = films.filter((i) => !i.look), smoke = films.filter((i) => i.look), still = (i) => `img/d/${i.k}.webp`;
 let openReel = () => {};
 const pours = $('#drinks');
 if (pours && !framed && drinks.length) {
@@ -244,33 +245,33 @@ if (pours && !framed && drinks.length) {
 }
 
 /* ---------- المنيو نفسه بيصب: كوباية ورا كوباية قدام عينك ---------- */
-if (drinks.length && !off && !/2g/.test(net.effectiveType || '')) {
-  const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(drinks.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
+if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
+  const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(films.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
   const next = () => {                                            // اللي بعدها، ولما كل اللي قدامك يتصب مرتين كفاية لحد ما تتحرك
     const L = [...near].sort((a, b) => a - b); let F = L.filter((k) => !done.has(k));
     if (!F.length) { if (++rounds > 1) return -1; done.clear(); F = L; }
     const n = F.find((k) => k > now); return n === undefined ? (F.length ? F[0] : -1) : n;
   };
   const pour = (k) => {
-    if (busy() || !drinks[k]) return;
-    const i = drinks[k], v = cam.cue(i.see, i.k, (innerWidth < 700 ? /w[23]/.test(i.el.className) : devicePixelRatio > 1.3 && !mini) ? '-m' : '-s'); now = k; done.add(k);
+    if (busy() || !films[k]) return;
+    const i = films[k], v = cam.cue(i.see, i.k, (innerWidth < 700 ? /w[23]/.test(i.el.className) : devicePixelRatio > 1.3 && !mini) ? '-m' : '-s'); now = k; done.add(k);
     v.onended = () => { stop(v); if (now === k) now = -1; };
     v.ontimeupdate = () => { if (!v.duration || (slow ? v.duration - v.currentTime > .85 : v.currentTime < 1.1) || performance.now() - moved < 260) return; v.ontimeupdate = null; const n = next(); if (n >= 0 && n !== k) pour(n); };
     play(v);
   };
   const rest = () => {                                            // السكرول وقف: ابدأ بأقرب كوباية لنص الشاشة
     if (busy() || (now >= 0 && near.has(now))) return; rounds = 0; let best = -1, far = 1e9;
-    near.forEach((k) => { const r = drinks[k].el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .47) + k / 1e3; if (d < far && !done.has(k)) { far = d; best = k; } });
+    near.forEach((k) => { const r = films[k].el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .47) + k / 1e3; if (d < far && !done.has(k)) { far = d; best = k; } });
     if (best >= 0) pour(best);
   };
   const wait = () => { clearTimeout(timer); if (near.size) timer = setTimeout(rest, 150); };
   const eye = new IntersectionObserver((E) => {
     E.forEach((e) => { const k = nth.get(e.target); if (e.isIntersecting) near.add(k); else { near.delete(k); done.delete(k); if (k === now) { cam.stop(); now = -1; } } }); wait();
   }, { rootMargin: '-14% 0px -18% 0px', threshold: .4 });
-  drinks.forEach((i, k) => { eye.observe(i.el); i.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || performance.now() - moved < 260) return; if (now !== k) cam.stop(); pour(k); }); });   // الماوس على كوباية: تتصب
+  films.forEach((i, k) => { eye.observe(i.el); i.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || performance.now() - moved < 260) return; if (now !== k) cam.stop(); pour(k); }); });   // الماوس على كوباية: تتصب
   addEventListener('scroll', () => { moved = performance.now(); wait(); }, { passive: true }); resume.push(() => { now = -1; wait(); });   // والصفحة بتتحرك مابنبدأش فيلم جديد
 }
-drinks.forEach((i, k) => i.see && i.see.addEventListener('click', () => openReel(drinks, k, i.see, (j) => { const r = drinks[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) drinks[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); })));
+[drinks, smoke].forEach((L) => L.forEach((i, k) => i.see && i.see.addEventListener('click', () => openReel(L, k, i.see, (j) => { const r = L[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); }))));   // الشيشة لوحدها: اللي بيقلب في المشاريب مايوصلهاش
 
 /* ---------- المشروب على الشاشة كلها: اسحب لفوق للي بعده ---------- */
 const reel = $('#reel');
@@ -287,13 +288,14 @@ if (reel && !framed && drinks.length) {
   const fill = (k) => {
     const s = slides.children[k], i = list[k]; if (!s || s.firstChild) return;
     const shot = el('div', 'shot'), m = el('img'), say = el('div', 'say'), t = el('p', 'tag'), b = el('button', 'btn put'), pk = el('img', 'puck');
-    m.src = still(i); pk.src = i.pic.src; m.alt = pk.alt = ''; b.type = 'button'; s.setAttribute('aria-label', i.n);
-    shot.append(m); t.append(el('b', '', money(i.p)), 'جنيه'); say.append(el('h2'), t); b.append(pk, el('span')); s.append(shot, say, b); write(s, i);
+    m.src = still(i); m.alt = ''; s.setAttribute('aria-label', i.n); shot.append(m); t.append(el('b', '', money(i.p)), 'جنيه'); say.append(el('h2'), t); s.append(shot, say); write(s, i);
+    if (i.look) { s.append(el('p', 'put adult', $('p', i.el.closest('.g')).textContent)); return; }
+    pk.src = i.pic.src; pk.alt = ''; b.type = 'button'; b.append(pk, el('span')); s.append(b);
     b.addEventListener('click', () => { set(i, i.q + 1); fly(i, pk); });
   };
-  const label = () => [now - 1, now, now + 1].forEach((k) => { const s = slides.children[k], i = list[k]; if (s && s.firstChild) $('.put span', s).textContent = i.q ? `على الصينية ${i.q}، زوّد كمان` : 'حطه على الصينية'; });
+  const label = () => [now - 1, now, now + 1].forEach((k) => { const s = slides.children[k], i = list[k]; const t = s && $('.put span', s); if (t) t.textContent = i.q ? `على الصينية ${i.q}، زوّد كمان` : 'حطه على الصينية'; });
   const go = (k) => {
-    now = k; [k, k - 1, k + 1].forEach(fill); label(); cam.stop(); history.replaceState({ reel: 1 }, '', `#${list[k].k}`);
+    now = k; pull.style.visibility = k < list.length - 1 ? '' : 'hidden'; [k, k - 1, k + 1].forEach(fill); label(); cam.stop(); history.replaceState({ reel: 1 }, '', `#${list[k].k}`);
     const v = cam.cue($('.shot', slides.children[k]), list[k].k); again(v); play(v);
     const ready = () => { const n = slides.children[now + 1]; if (now !== k || !n) return; const c = cam.cue($('.shot', n), list[k + 1].k); if (c.readyState > 1) c.classList.add('on'); else c.onloadeddata = () => c.classList.add('on'); };   // اللي بعده جاهز على أول صورة
     if (v.readyState > 2) ready(); else v.addEventListener('playing', ready, { once: true });
@@ -311,7 +313,7 @@ if (reel && !framed && drinks.length) {
     if (land) land(k); if (from) from.focus({ preventScroll: true }); resume.forEach((f) => f()); dispatchEvent(new Event('scroll')); setTimeout(() => { history.scrollRestoration = 'auto'; }, 400);
   };
   const shut = () => (history.state && history.state.reel ? history.back() : hide());
-  const link = () => { const k = drinks.findIndex((i) => `#${i.k}` === location.hash); if (k < 0) return; history.replaceState(null, '', here()); openReel(drinks, k, null, (j) => drinks[j].el.scrollIntoView({ block: 'center', behavior: 'instant' })); };   // لينك لمشروب لوحده
+  const link = () => { const i = films.find((x) => `#${x.k}` === location.hash); if (!i) return; const L = i.look ? smoke : drinks; history.replaceState(null, '', here()); openReel(L, L.indexOf(i), null, (j) => L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' })); };   // لينك لمشروب لوحده
   addEventListener('popstate', () => { if (history.state && history.state.reel) { if (reel.hidden) link(); } else hide(); });
   slides.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (reel.hidden) return; const k = clamp(Math.round(slides.scrollTop / tall()), 0, list.length - 1); if (k !== now) { pull.hidden = true; go(k); } }); }, { passive: true });
   shutter.addEventListener('click', shut); $('.up', reel).addEventListener('click', () => step(-1)); $('.dn', reel).addEventListener('click', () => step(1));

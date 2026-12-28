@@ -13,22 +13,29 @@ try { framed = window.top !== window.self; } catch { framed = true; }
 root.classList.toggle('framed', framed);
 if (!framed) root.classList.add('js');
 
-/* ---------- الفيديوهات: الموبايل بيشغّلها لوحده، والسكرول مابيستناش حد ---------- */
-const net = navigator.connection || {};
-const mini = /2g|3g/.test(net.effectiveType || '') || Math.min(screen.width, screen.height) * devicePixelRatio < 640;
+/* ---------- الفيديوهات: كلها شغالة على طول، والسكرول مابيستناش حد ---------- */
+const net = navigator.connection || {}, weak = /2g/.test(net.effectiveType || '');
+const small = Math.min(screen.width, screen.height) * devicePixelRatio < 640 || (navigator.deviceMemory || 4) <= 2;
 const off = calm || framed || !!net.saveData;                    // توفير باقة أو حركة أقل: صور ثابتة
+// المتصفح بيقول "3g" لأي حد عشان أول رد من السيرفر بيتأخر، فبنقيس السرعة الحقيقية من اللي نزل فعلًا (ميجا في الثانية)
+const pace = () => { let b = 0, t = 0; performance.getEntriesByType('resource').forEach((e) => { if (e.transferSize > 3e4) { b += e.transferSize; t += e.responseEnd - e.responseStart; } }); return t > 40 ? b / t / 125 : 99; };
+let flat = false;                                                 // متصفح ماعرفش يلف الملف من غير وقفة: بياخد النسخة العادية
+const mini = () => flat || weak || small || pace() < 1.4;
 const wide = matchMedia('(min-aspect-ratio: 1/1)');
 const want = new Set();
 const load = (v) => {                                            // كل شاشة بتاخد الحجم اللي على قدها بس
-  if (off || v.getAttribute('src')) return; const w = wide.matches && v.dataset.w;
-  v.preload = 'auto'; v.src = `v/${w && !(mini && w.endsWith('-w')) ? w : v.dataset.v}${v.dataset.z || (mini ? '-m' : '')}.mp4`;
+  if (off || v.getAttribute('src')) return; const w = wide.matches && v.dataset.w, m = !v.dataset.z && mini();
+  v.preload = 'auto'; v.src = `v/${w && !(m && w.endsWith('-w')) ? w : v.dataset.v}${v.dataset.z || (m ? '-m' : '')}.mp4`;
 };
 const full = (v) => v.readyState > 3 || !!v.error;                // اتحمّل كفاية، فاللي بعده ياخد دوره
 const idle = window.requestIdleCallback ? (f, timeout = 1200) => requestIdleCallback(f, { timeout }) : (f) => setTimeout(() => f({ timeRemaining: () => 5 }), 40);
 const drop = (v) => { if (want.has(v) || !v.getAttribute('src')) return; v.classList.remove('on'); v.removeAttribute('src'); v.load(); };   // البعيد بيتقفل عشان الموبايل يفضل خفيف
 const go = (v) => { if (document.hidden) return; if (v.ended) v.currentTime = 0; const p = v.play(); if (p) p.catch(() => {}); };
-const play = (v) => { if (off || want.has(v)) return; want.add(v); load(v); go(v); };
-const stop = (v) => { if (want.delete(v)) v.pause(); };
+const play = (v) => { if (off || want.has(v)) return; want.add(v); beat(); load(v); go(v); };
+const stop = (v) => { if (want.delete(v)) { v.pause(); beat(); } };
+// لما مفيش غير فيديوهات بتتحرك، كروم على ويندوز بيبطّأ رسم الشاشة وبيأخّر ربع الصور، فالحركة بتقطّع. نقطة تلاتة بيكسل بتنبض في الطرف بتخليه يرسم كل صورة في ميعادها
+const dot = el('i', 'beat'), beat = () => dot.classList.toggle('on', want.size > 0);
+dot.setAttribute('aria-hidden', 'true'); document.body.append(dot);
 const run = (v, on) => (on ? play(v) : stop(v));
 const rest = () => root.classList.add('rest');                    // خشب الترابيزة بيتحمّل بعد الافتتاحية
 addEventListener('scroll', rest, { once: true, passive: true }); if (document.readyState === 'complete') rest(); else addEventListener('load', () => idle(rest), { once: true });
@@ -37,29 +44,30 @@ const wake = () => want.forEach((v) => { if (v.paused && !v.ended) go(v); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) want.forEach((v) => v.pause()); else wake(); });
 ['touchend', 'click'].forEach((t) => document.addEventListener(t, wake, { passive: true }));   // موبايل على وضع توفير البطارية: أول لمسة بتشغّل
 
-// تلات أو أربع شاشات بس بيلفوا على كل المشاريب، فالموبايل عمره ما بيشيل 137 فيديو
-const screens = (size, count = 3) => {
+// كل ملف فيه لفة واحدة، بس مكتوب جواه إنها بتتعاد عشر مرات، فمفيش وقفة في أول كل لفة. ولو متصفح وقف عندها: كله يرجع لملفات اللفة الواحدة
+const flatten = () => {
+  if (flat) return; flat = true;
+  $$('video[src]').forEach((v) => { const a = v.getAttribute('src'), b = a.replace(/(-w|-m|-s)?\.mp4$/, (x, z) => (z === '-s' ? x : '-m.mp4')); if (a !== b) { v.src = b; if (want.has(v)) go(v); } });
+};
+document.addEventListener('error', (e) => { const v = e.target; if (v.tagName === 'VIDEO' && v.error && v.error.code > 2 && !/-[ms]\.mp4$/.test(v.getAttribute('src') || '')) flatten(); }, true);
+if (!off) setInterval(() => { if (!document.hidden && !flat) want.forEach((v) => { v.stuck = !v.paused && v.networkState !== 2 && v.currentTime > 1 && v.currentTime === v.was ? (v.stuck || 0) + 1 : 0; v.was = v.currentTime; if (v.stuck > 2) flatten(); }); }, 1100);
+
+// كام شاشة بس بيلفوا على كل المشاريب، فالموبايل عمره ما بيشيل 137 فيديو
+const screens = (size, count = 3, under = false) => {
   let n = 0;
   const all = Array.from({ length: count }, () => {
-    const v = el('video'); v.muted = v.defaultMuted = v.playsInline = v.disableRemotePlayback = true; v.preload = 'none'; v.tabIndex = -1; v.age = 0; v.setAttribute('aria-hidden', 'true');
+    const v = el('video'); v.muted = v.defaultMuted = v.playsInline = v.loop = v.disableRemotePlayback = true; v.preload = 'none'; v.tabIndex = -1; v.age = 0; v.setAttribute('aria-hidden', 'true');
     v.addEventListener('playing', () => v.classList.add('on')); return v;
   });
   const cue = (host, k, z = size) => {                                      // الفيلم بيتجهز في مكانه من غير ما يشتغل
     let v = all.find((x) => x.parentElement === host && x.dataset.v === `d/${k}`);
     if (!v) {
       const free = all.filter((x) => !want.has(x)); v = (free.length ? free : all).reduce((a, b) => (b.age < a.age ? b : a));
-      stop(v); if (v.last) v.last.remove(); v.classList.remove('on'); v.onended = v.ontimeupdate = v.onloadeddata = null; v.removeAttribute('src'); v.dataset.v = `d/${k}`; if (z !== undefined) v.dataset.z = z; host.append(v); load(v);
-    } else if (!want.has(v) && v.currentTime) { if (v.last) v.last.remove(); v.currentTime = 0; }   // رجعت له: من الأول
+      stop(v); v.classList.remove('on'); v.onloadeddata = null; v.removeAttribute('src'); v.dataset.v = `d/${k}`; if (z !== undefined) v.dataset.z = z; if (under) host.firstChild.after(v); else host.append(v); load(v);
+    }
     v.age = ++n; return v;
   };
-  return { cue, stop: () => all.forEach(stop), drop: () => all.forEach(drop) };
-};
-// الفيلم خلص: يقف على آخر صورة شوية، وبعدين يدوب فيها ويتصب من الأول
-const again = (v) => {
-  v.onended = () => setTimeout(() => {
-    if (!want.has(v)) return; const c = v.last || (v.last = el('canvas')); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); v.before(c);
-    v.classList.remove('on'); setTimeout(() => { if (want.has(v)) go(v); }, 320);
-  }, 1500);
+  return { all, cue, stop: () => all.forEach(stop), drop: () => all.forEach(drop) };
 };
 const busy = () => root.classList.contains('reeling');
 const resume = [];                                                // اللي يرجع يشتغل لما الشاشة الكبيرة تتقفل
@@ -72,7 +80,7 @@ if (stack && !framed) {
   // نار الافتتاحية: نسختين بيسلّموا لبعض وهما شغالين، فمفيش وقفة لما الفيديو يعيد من الأول
   let handing = false;
   const hand = () => {
-    const a = fires[lead], b = fires[1 - lead]; if (!burning || handing || !a.duration || a.duration - a.currentTime > .8) return;
+    const a = fires[lead], b = fires[1 - lead], left = a.duration - a.currentTime; if (burning && left < 5) load(b); if (!burning || handing || !(left <= .8)) return;
     handing = true; b.currentTime = 0;
     b.addEventListener('playing', () => {                          // القديمة مابتطفيش غير لما الجديدة تولع فعلًا
       handing = false; if (!burning) return; lead = 1 - lead;
@@ -80,7 +88,7 @@ if (stack && !framed) {
     }, { once: true });
     play(b);
   };
-  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('ended', () => { if (burning && fires[lead] === v) go(v); }); v.addEventListener('playing', () => { if (!lit) { lit = true; hero.classList.add('lit'); ask(); } }); v.addEventListener('canplaythrough', () => { if (burning && fires[lead] === v) load(fires[1 - lead]); }); });
+  fires.forEach((v) => { v.addEventListener('timeupdate', hand); v.addEventListener('ended', () => { if (burning && fires[lead] === v) go(v); }); v.addEventListener('playing', () => { if (!lit) { lit = true; hero.classList.add('lit'); ask(); } }); });
   const burn = (on) => { if (on === burning) return; burning = on; hero.classList.toggle('burning', on); if (on) play(fires[lead]); else { handing = false; fires.forEach(stop); } };
   const flame = (v, on) => { v.parentElement.classList.toggle('go', on); run(v, on); };
   const scene = () => {
@@ -216,16 +224,22 @@ const films = items.filter((i) => i.k), drinks = films.filter((i) => !i.look && 
 let openReel = () => {};
 const pours = $('#drinks');
 if (pours && !framed && drinks.length) {
-  const rail = $('.rail', pours), dial = $('.dial', pours), disc = $('.disc', pours), cam = screens(), cards = [], first = [];
+  const rail = $('.rail', pours), dial = $('.dial', pours), disc = $('.disc', pours), cam = screens(), side = screens('-s', 6, true), cards = [], first = [];
   const list = [...drinks].sort((x, y) => x.a - y.a || y.star - x.star), dir = root.dir === 'rtl' ? -1 : 1;
   list.forEach((i, k) => { if (first[i.a] === undefined) first[i.a] = k; });
   let now = -1, here = false, tick = 0, gap = 1, spun = 0, timer = 0, held = null, big = false;
   const to = (k, how = 'smooth') => rail.scrollTo({ left: dir * clamp(k, 0, list.length - 1) * gap, behavior: calm ? 'instant' : how });
   const pour = () => {
     if (!here || now < 0 || busy()) return;
-    const k = now, v = cam.cue(cards[k].firstChild, list[k].k); again(v); play(v);
-    const after = () => { if (here && now === k && cards[k + 1]) cam.cue(cards[k + 1].firstChild, list[k + 1].k); };   // اللي بعده بيتجهز بعد ما ده يشتغل
+    const k = now, v = cam.cue(cards[k].firstChild, list[k].k); play(v);
+    const after = () => { if (!here || now !== k) return; if (cards[k + 1]) cam.cue(cards[k + 1].firstChild, list[k + 1].k); sides(); };   // اللي بعده بيتجهز بعد ما ده يشتغل
     if (v.readyState > 2) after(); else v.addEventListener('playing', after, { once: true });
+  };
+  const sides = () => {                                           // واللي جنبه شغالين برضو، بالنسخة الصغيرة
+    const n = clamp(Math.ceil((rail.clientWidth / gap - 1) / 2), 1, 3), L = []; for (let d = 1; d <= n; d++) L.push(now + d, now - d);
+    const near = L.filter((k) => cards[k] && cards[k].firstChild), hosts = new Set(near.map((k) => cards[k].firstChild));
+    side.all.forEach((v) => { if (!hosts.has(v.parentElement)) stop(v); });
+    near.forEach((k) => { const h = cards[k].firstChild; if (cam.all.some((v) => v.parentElement === h && want.has(v))) return; cam.all.forEach((v) => { if (v.parentElement === h) v.classList.remove('on'); }); play(side.cue(h, list[k].k)); });
   };
   // الصينية واقفة على نوع المشروب، وبتلف مع صباعك وانت داخل على النوع اللي بعده
   const angle = (f) => { const k = clamp(Math.floor(f), 0, list.length - 1), a = list[k].a, b = (list[k + 1] || list[k]).a, t = clamp(f - k); return 45 * (a + (b - a) * t * t * (3 - 2 * t)) + (a === b ? 4 * Math.sin(Math.PI * t) : 0); };
@@ -235,7 +249,7 @@ if (pours && !framed && drinks.length) {
     if (!held) disc.style.transform = `rotate(${(spun + angle(f)).toFixed(2)}deg)`;
     if (k === now) return;
     if (cards[now]) cards[now].classList.remove('on');
-    now = k; cards[k].classList.add('on'); cam.stop(); clearTimeout(timer); timer = setTimeout(pour, 160);
+    now = k; cards[k].classList.add('on'); clearTimeout(timer); timer = setTimeout(pour, 160);
     for (let j = Math.max(0, k - 3); j < Math.min(list.length, k + 5); j++) fill(j);
   };
   const jump = (a, was = spun + angle(now)) => {                  // أقصر لفة للنوع اللي اتداس عليه
@@ -259,8 +273,8 @@ if (pours && !framed && drinks.length) {
   addEventListener('resize', size); resume.push(pour);
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); build(); } }, { rootMargin: '150% 0px' }).observe(rail);
   if (!off) addEventListener('load', () => setTimeout(() => idle(build), 1500), { once: true });     // الشريط بيتجهز بدري، فلما تنزله تلاقيه
-  new IntersectionObserver(([e]) => { here = e.isIntersecting; if (here) pour(); else cam.stop(); }, { threshold: .3 }).observe(rail);
-  new IntersectionObserver(([e]) => { if (!e.isIntersecting) cam.drop(); }, { rootMargin: '200% 0px' }).observe(rail);
+  new IntersectionObserver(([e]) => { here = e.isIntersecting; if (here) pour(); else { cam.stop(); side.stop(); } }, { threshold: .08 }).observe(rail);
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) { cam.drop(); side.drop(); } }, { rootMargin: '120% 0px' }).observe(rail);
   // لف الصينية بصباعك، أو دوس على كوباية فيها
   const at = (e) => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI; }, eight = (d) => ((Math.round(d / 45) % 8) + 8) % 8;
   dial.addEventListener('pointerdown', (e) => { if (cards.length) held = { a: at(e), x: e.clientX, was: spun + angle(now), by: 0, moved: false }; });
@@ -273,33 +287,48 @@ if (pours && !framed && drinks.length) {
   dial.addEventListener('pointercancel', () => { const h = held; held = null; if (h && h.moved) jump(eight(h.was), h.was + h.by); });
 }
 
-/* ---------- المنيو نفسه بيصب: كوباية ورا كوباية قدام عينك ---------- */
-if (films.length && !off && !/2g/.test(net.effectiveType || '')) {
-  const slow = mini || (navigator.deviceMemory || 4) <= 2, cam = screens('-s', slow ? 3 : 4), near = new Set(), done = new Set(), nth = new Map(films.map((i, k) => [i.el, k])); let now = -1, timer = 0, rounds = 0, moved = 0;
-  const quick = !mini && !(net.downlink < 4), size = (i) => { const px = i.el.offsetWidth * Math.min(devicePixelRatio, 3); return px > 800 && quick ? '' : px > 430 ? '-m' : '-s'; };   // البلاطة الكبيرة بتاخد الفيلم الكبير
-  const next = () => {                                            // اللي بعدها، ولما كل اللي قدامك يتصب مرتين كفاية لحد ما تتحرك
-    const L = [...near].sort((a, b) => a - b); let F = L.filter((k) => !done.has(k));
-    if (!F.length) { if (++rounds > 1) return -1; done.clear(); F = L; }
-    const n = F.find((k) => k > now); return n === undefined ? (F.length ? F[0] : -1) : n;
+/* ---------- المنيو كله شغال: كل تلاتة جنب بعض في فيديو واحد، فالشاشة كلها أربع خمس فيديوهات ---------- */
+let sift = () => {};
+if (films.length && !off && !weak) {
+  const rows = [], nears = new Set(), seens = new Set(); let all = rows, timer = 0, y0 = scrollY, t0 = 0, speed = 0, wide0 = innerWidth;
+  const solo = (i) => ({ n: 1, L: [i], f: `d/${i.k}`, z: '-s', up: 0, tall: 16 / 9 });
+  films.forEach((i) => {                                          // data-w: أنهي فيديو، ومكانه فيه، ومعاه كام
+    const [w, c, n] = (i.el.dataset.w || '').split(' '), last = rows[rows.length - 1]; i.c = +c || 0;
+    if (!w) rows.push(solo(i)); else if (last && last.f === `w/${w}`) last.L.push(i); else rows.push({ n: +n, L: [i], f: `w/${w}`, up: (i.el.dataset.y || 60) / 100, tall: 1.5 });
+  });
+  const kill = (u) => { if (!u.W) return; u.L.forEach((i) => i.el.classList.remove('live')); u.W.forEach((v) => { stop(v); v.removeAttribute('src'); v.load(); v.parentElement.remove(); }); u.W = null; };
+  const make = (u) => {                                           // الصورة الثابتة مكانها فين بالظبط؟ الفيديو يقف وراها على نفس المقاس
+    u.L.forEach(dress); u.W = [];
+    const B = u.L.map((i) => { const m = $('.still', i.el); return { e: i.el, c: u.n > 1 ? i.c : 0, m, r: m.getBoundingClientRect() }; }), jobs = [];
+    for (let a = 0, b; a < B.length; a = b) {                     // الصف في المنيو ممكن يكسر التلاتة على سطرين، فكل سطر بياخد حتته
+      for (b = a + 1; b < B.length && B[b].c === B[b - 1].c + 1 && Math.abs(B[b].r.top - B[a].r.top) < 2;) b++;
+      const h = B[a].e.getBoundingClientRect(), A = B[a].r, Z = B[b - 1].r, w = A.width, g = b - a > 1 ? A.left - B[a + 1].r.right : 2, H = w * 16 / 9;
+      jobs.push({ S: B.slice(a, b), box: [Z.left - h.left, A.top - h.top, A.right - Z.left, A.height], vid: [-B[a].c * (w + g), (A.height - H) * parseFloat(getComputedStyle(B[a].m).objectPosition.split(' ')[1]) / 100 + H * .15625 * u.up, u.n * w + (u.n - 1) * g, w * u.tall] });
+    }
+    jobs.forEach(({ S, box, vid }) => {
+      const d = el('div', 'run'), v = el('video'), px = (x) => `${x.toFixed(2)}px`;
+      [d.style.left, d.style.top, d.style.width, d.style.height] = box.map(px); [v.style.right, v.style.top, v.style.width, v.style.height] = vid.map(px);
+      v.muted = v.defaultMuted = v.playsInline = v.loop = v.disableRemotePlayback = true; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); v.dataset.v = u.f; if (u.z) v.dataset.z = u.z;
+      const show = () => S.forEach((x) => x.e.classList.add('live'));   // أول صورة وصلت: الثابتة تدوب
+      v.addEventListener('playing', () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(show) : show()), { once: true });
+      v.over = S.map((x) => x.e); d.append(v); S[0].e.prepend(d); load(v); u.W.push(v);
+    });
   };
-  const pour = (k) => {
-    if (busy() || !films[k]) return; dress(films[k]);
-    const i = films[k], v = cam.cue(i.see, i.k, size(i)); now = k; done.add(k);
-    v.onended = () => { stop(v); if (now === k) now = -1; };
-    v.ontimeupdate = () => { if (!v.duration || (slow ? v.duration - v.currentTime > .85 : v.currentTime < 1.1) || performance.now() - moved < 260) return; v.ontimeupdate = null; const n = next(); if (n >= 0 && n !== k) pour(n); };
-    play(v);
+  const fix = () => {
+    clearTimeout(timer); timer = 0; if (busy()) return;
+    const rush = performance.now() - t0 < 130 && speed > 2.4, close = []; let left = 2, room = all === rows ? 99 : 6;
+    all.forEach((u) => { if (u.L.some((i) => nears.has(i.el))) { u.seen = u.L.some((i) => seens.has(i.el)); close.push(u); } else kill(u); });
+    close.sort((a, b) => b.seen - a.seen).forEach((u) => {        // اللي باين الأول، وبعده اللي جاي
+      if (u.seen && --room < 0) u.seen = false;
+      if (!u.W) { if (rush || !left) { if (!timer) timer = setTimeout(fix, 90); return; } left--; make(u); }
+      u.W.forEach((v) => run(v, u.seen && v.over.some((e) => seens.has(e))));
+    });
   };
-  const rest = () => {                                            // السكرول وقف: ابدأ بأقرب كوباية لنص الشاشة
-    if (busy() || (now >= 0 && near.has(now))) return; rounds = 0; let best = -1, far = 1e9;
-    near.forEach((k) => { const r = films[k].el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight * .47) + k / 1e3; if (d < far && !done.has(k)) { far = d; best = k; } });
-    if (best >= 0) pour(best);
-  };
-  const wait = () => { clearTimeout(timer); if (near.size) timer = setTimeout(rest, 150); };
-  const eye = new IntersectionObserver((E) => {
-    E.forEach((e) => { const k = nth.get(e.target); if (e.isIntersecting) near.add(k); else { near.delete(k); done.delete(k); if (k === now) { cam.stop(); now = -1; } } }); wait();
-  }, { rootMargin: '-14% 0px -18% 0px', threshold: .4 });
-  films.forEach((i, k) => { eye.observe(i.el); i.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || performance.now() - moved < 260) return; if (now !== k) cam.stop(); pour(k); }); });   // الماوس على كوباية: تتصب
-  addEventListener('scroll', () => { moved = performance.now(); wait(); }, { passive: true }); resume.push(() => { now = -1; wait(); });   // والصفحة بتتحرك مابنبدأش فيلم جديد
+  const watch = (set, rootMargin) => { const o = new IntersectionObserver((E) => { E.forEach((e) => (e.isIntersecting ? set.add(e.target) : set.delete(e.target))); fix(); }, { rootMargin }); films.forEach((i) => o.observe(i.el)); };
+  watch(nears, '60% 0px'); watch(seens, '5% 0px');
+  addEventListener('scroll', () => { const n = performance.now(); speed = Math.abs(scrollY - y0) / Math.max(8, n - t0) * 1000 / innerHeight; y0 = scrollY; t0 = n; }, { passive: true });
+  addEventListener('resize', () => { if (innerWidth === wide0) return; wide0 = innerWidth; all.forEach(kill); clearTimeout(timer); timer = setTimeout(fix, 200); });
+  resume.push(fix); sift = (on) => { if (!on && all === rows) return; all.forEach(kill); all = on ? films.filter((i) => !i.el.hidden).map(solo) : rows; clearTimeout(timer); timer = setTimeout(fix, 160); };   // البحث بيفرّق الصفوف: كل واحد بفيديو لوحده
 }
 look = (i) => { const L = listOf(i); openReel(L, L.indexOf(i), i.see, (j) => { const r = L[j].el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 90) L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' }); }); };   // الشيشة لوحدها: اللي بيقلب في المشاريب مايوصلهاش
 
@@ -307,7 +336,7 @@ look = (i) => { const L = listOf(i); openReel(L, L.indexOf(i), i.see, (j) => { c
 const reel = $('#reel');
 if (reel && !framed && drinks.length) {
   const slides = $('.slides', reel), pull = $('.pull', reel), shutter = $('.x', reel), cam = screens(), behind = $$('body > :not(#reel, #tray, #sheet)'), ink = el('canvas').getContext('2d');
-  let list = [], now = -1, from = null, land = null, tick = 0;
+  let list = [], now = -1, from = null, land = null, tick = 0, late = 0;
   const tall = () => slides.clientHeight || innerHeight, here = () => `${location.pathname}${location.search}`;
   const write = (s, i) => {                                       // الاسم بأكبر حجم يدخل، على سطر أو اتنين
     const h = $('h2', s), W = h.clientWidth, most = Math.min(W * .4, tall() * .2), w = i.n.split(' '); ink.font = '100px Rakkas';
@@ -329,9 +358,10 @@ if (reel && !framed && drinks.length) {
     const s = slides.children[k], i = list[k]; if (!s || !i) return; const P = i.parts || [i];
     $$('.put span', s).forEach((t, j) => { const x = P[j]; t.textContent = i.parts ? `${x.v} ${x.q ? `× ${x.q}` : money(x.p)}` : x.q ? `على الصينية ${x.q}، زوّد كمان` : 'حطه على الصينية'; });
   });
+  const settle = () => { clearTimeout(late); late = setTimeout(() => { if (!reel.hidden) cam.all.forEach((x) => { if (x.parentElement !== $('.shot', slides.children[now])) stop(x); }); }, 420); };   // اللي قبله يفضل شغال لحد ما يخرج من الشاشة
   const go = (k) => {
-    now = k; pull.style.visibility = k < list.length - 1 ? '' : 'hidden'; [k, k - 1, k + 1].forEach(fill); label(); cam.stop(); history.replaceState({ reel: 1 }, '', `#${list[k].k}`);
-    const v = cam.cue($('.shot', slides.children[k]), list[k].k); again(v); play(v);
+    now = k; pull.style.visibility = k < list.length - 1 ? '' : 'hidden'; [k, k - 1, k + 1].forEach(fill); label(); history.replaceState({ reel: 1 }, '', `#${list[k].k}`);
+    const v = cam.cue($('.shot', slides.children[k]), list[k].k); play(v); settle();
     const ready = () => { const n = slides.children[now + 1]; if (now !== k || !n) return; const c = cam.cue($('.shot', n), list[k + 1].k); if (c.readyState > 1) c.classList.add('on'); else c.onloadeddata = () => c.classList.add('on'); };   // اللي بعده جاهز على أول صورة
     if (v.readyState > 2) ready(); else v.addEventListener('playing', ready, { once: true });
   };
@@ -350,7 +380,7 @@ if (reel && !framed && drinks.length) {
   const shut = () => (history.state && history.state.reel ? history.back() : hide());
   const link = () => { const i = films.find((x) => `#${x.k}` === location.hash); if (!i) return; const L = listOf(i); history.replaceState(null, '', here()); openReel(L, L.indexOf(i), null, (j) => L[j].el.scrollIntoView({ block: 'center', behavior: 'instant' })); };   // لينك لمشروب لوحده
   addEventListener('popstate', () => { if (history.state && history.state.reel) { if (reel.hidden) link(); } else hide(); });
-  slides.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (reel.hidden) return; const k = clamp(Math.round(slides.scrollTop / tall()), 0, list.length - 1); if (k !== now) { pull.hidden = true; go(k); } }); }, { passive: true });
+  slides.addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (reel.hidden) return; const f = slides.scrollTop / tall(), k = clamp(Math.round(f), 0, list.length - 1), n = now + Math.sign(f - now); if (k !== now) { pull.hidden = true; go(k); } else if (Math.abs(f - now) > .03 && list[n] && slides.children[n].firstChild) play(cam.cue($('.shot', slides.children[n]), list[n].k)); settle(); }); }, { passive: true });
   shutter.addEventListener('click', shut); $('.up', reel).addEventListener('click', () => step(-1)); $('.dn', reel).addEventListener('click', () => step(1));
   addEventListener('keydown', (e) => { if (reel.hidden || sheet.open) return; const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } else if (e.key === 'Escape') shut(); });
   addEventListener('resize', () => { if (reel.hidden) return; slides.scrollTop = now * tall(); [...slides.children].forEach((s, k) => { if (s.firstChild) write(s, list[k]); }); });
@@ -367,7 +397,7 @@ q.addEventListener('input', () => {
   rows.forEach(({ e, t }) => { const ok = k.every((w) => t.includes(w)); e.hidden = !ok; hits += ok; });
   $$('.g').forEach((g) => { g.hidden = !$('.it:not([hidden])', g); });
   cats.forEach((c) => { c.hidden = !$('.it:not([hidden])', c); $('.shot', c).hidden = k.length > 0; });
-  menu.classList.toggle('found', k.length > 0); none.hidden = hits > 0;
+  menu.classList.toggle('found', k.length > 0); none.hidden = hits > 0; sift(k.length > 0);
 });
 $('.lens').addEventListener('click', (e) => { e.preventDefault(); q.focus({ preventScroll: true }); $('.ask').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
 const spy = new IntersectionObserver((E) => E.forEach((e) => {

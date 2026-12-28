@@ -303,7 +303,7 @@ if (reel && !framed && drinks.length) {
     if (!reel.hidden || !L[k]) return; list = L; from = btn; land = back;
     const r = btn && !calm ? btn.getBoundingClientRect() : null;
     history.scrollRestoration = 'manual'; history.pushState({ reel: 1 }, '', `#${L[k].k}`); [...want].forEach(stop); root.classList.add('reeling'); behind.forEach((e) => { e.inert = true; });
-    slides.replaceChildren(...L.map(() => el('article', 'slide'))); reel.hidden = false; slides.scrollTop = k * tall(); go(k); shutter.focus({ preventScroll: true });
+    slides.replaceChildren(...L.map(() => el('article', 'slide'))); reel.hidden = false; slides.scrollTop = k * tall(); go(k); (btn ? shutter : slides).focus({ preventScroll: true });
     if (r && reel.animate) reel.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)` }, { clipPath: 'inset(0px 0px 0px 0px)' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
   };
   const hide = () => {
